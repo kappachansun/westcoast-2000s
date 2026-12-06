@@ -92,16 +92,29 @@ h1 .num{font-size:1.05em}
 <style>
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:4px;overflow-x:auto}
-.tab{appearance:none;border:0;background:none;padding:14px 16px;min-height:48px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab{flex:none;appearance:none;border:0;background:none;padding:14px 16px;min-height:48px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
 .tab small{font-weight:400;margin-left:6px}
 </style>
+<style>
+.inbox{border:2px solid var(--red);border-radius:6px;padding:14px 16px;margin:16px 0;background:var(--panel)}
+.inbox p{margin:0 0 10px}
+.inbox .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.syncsec h2{margin:0 0 4px;font-size:22px}
+.syncsec h3{margin:26px 0 6px;font-size:17px}
+.syncsec .go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+</style>
+<div class="band" id="inWrap" hidden><div class="wrap"><div class="inbox" role="region" aria-label="引き継ぎの確認">
+  <p id="inTxt"></p>
+  <div class="chips"><button class="chip go" id="inYes">上書きする</button><button class="chip" id="inNo">やめる</button></div>
+</div></div></div>
 <nav class="tabs band" style="padding-block:0" aria-label="表示切替">
   <div class="wrap" role="tablist">
     <button class="tab" role="tab" id="t-covers" data-v="covers">ジャケ一覧</button>
     <button class="tab" role="tab" id="t-albums" data-v="albums">アルバム<small id="cA"></small></button>
     <button class="tab" role="tab" id="t-tracks" data-v="tracks">曲<small id="cT"></small></button>
     <button class="tab" role="tab" id="t-buy" data-v="buy">次に買う盤</button>
+    <button class="tab" role="tab" id="t-sync" data-v="sync">引き継ぎ</button>
     <button class="tab" role="tab" id="t-legend" data-v="legend">凡例</button>
   </div>
 </nav>
@@ -217,9 +230,19 @@ select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radi
 .lg dt{font-weight:700}
 @media(max-width:600px){.lg{grid-template-columns:minmax(0,1fr)}.lg dt{border-bottom:0;padding-bottom:0}}
 </style>
+    <section id="v-sync" class="syncsec" role="tabpanel" aria-labelledby="t-sync" hidden>
+      <h2>スマホ ⇄ PC の引き継ぎ</h2>
+      <p class="meta" style="margin:0 0 14px">チェックは端末ごとに保存される。送る側で「送る」を押してリンクを作り、受け取る側でそのリンクを開く。受け取る側の所持・MIX採用が、送る側と同じ内容に置き換わる（足し合わせではなく上書き）。</p>
+      <div class="bar"><button class="chip go" id="mkLink">この端末の状態を送る</button><span class="chk" id="syncMsg" aria-live="polite"></span></div>
+      <input class="search" id="syncOut" readonly hidden aria-label="引き継ぎリンク" style="width:100%">
+      <h3>リンクがうまく開けないとき</h3>
+      <div class="bar"><input class="search" id="syncIn" type="text" placeholder="受け取ったリンクを貼り付け" aria-label="引き継ぎリンクを貼り付け"><button class="chip" id="rdCode">読み込む</button></div>
+      <p class="meta">引き継がれるもの：所持、MIX採用曲、「自動ジャケが違う」の指定。<br>引き継がれないもの：「画像を設定」で入れた自分の画像（設定した端末だけ）。自動ジャケは受け取った側で取得し直す。</p>
+    </section>
+
     <section id="v-legend" role="tabpanel" aria-labelledby="t-legend" hidden>
       <dl class="lg" id="lgd"></dl>
-      <p class="meta">チェック（所持・採用）と差し込んだ画像はこのブラウザにだけ保存される。元データのSheetとは同期しない。ブラウザのデータを消すと消える。</p>
+      <p class="meta">チェック（所持・採用）と差し込んだ画像はこのブラウザにだけ保存される。別の端末へは「引き継ぎ」タブで移す。元データのSheetとは同期しない。ブラウザのデータを消すと消える。</p>
     </section>
 
   </div>
@@ -493,16 +516,67 @@ const copy = (txt, label) => {
 $("copyPick").onclick = () => copy(T.filter(t => pick.has(t.id)).map(t => `${t.a}${t.ft ? " feat. " + t.ft : ""} – ${t.t.replace(/^'/, "")}［${t.cd}］`).join("\n") || "（採用曲なし）", "採用曲");
 $("copyOwn").onclick = () => copy(A.filter(a => own.has(a.id)).map(a => `${a.y}  ${a.a} – ${a.t}`).join("\n") || "（所持なし）", "所持リスト");
 
-const VIEWS = ["covers", "albums", "tracks", "buy", "legend"];
+/* 引き継ぎ：所持・採用・ジャケ除外をビット列にしてURLの#以降に載せる（#以降はサーバーに送られない） */
+const nA = A.length, nT = T.length, la = Math.ceil(nA / 8), lt = Math.ceil(nT / 8);
+const toBits = (set, n) => { const b = new Uint8Array(Math.ceil(n / 8)); set.forEach(i => { if (i >= 0 && i < n) b[i >> 3] |= 1 << (i & 7); }); return b; };
+const fromBits = (b, n) => { const s = new Set(); for (let i = 0; i < n; i++) if (b[i >> 3] & (1 << (i & 7))) s.add(i); return s; };
+function packState() {
+  const out = new Uint8Array(3 + la * 2 + lt);
+  out[0] = 1; out[1] = nA; out[2] = nT;
+  out.set(toBits(own, nA), 3); out.set(toBits(pick, nT), 3 + la); out.set(toBits(artOff, nA), 3 + la + lt);
+  return btoa(String.fromCharCode(...out)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unpackState(code) {
+  const b = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  if (b[0] !== 1) throw new Error("形式が違う");
+  if (b[1] !== nA || b[2] !== nT) throw new Error("送った側と受け取る側でリストの版が違う。両方を再読み込みしてから送り直して");
+  if (b.length !== 3 + la * 2 + lt) throw new Error("リンクが途中で切れている");
+  return {own: fromBits(b.subarray(3, 3 + la), nA), pick: fromBits(b.subarray(3 + la, 3 + la + lt), nT), off: fromBits(b.subarray(3 + la + lt), nA)};
+}
+const syncUrl = () => location.origin + location.pathname + "#s=" + packState();
+let incoming = null;
+function offer(code) {
+  try { incoming = unpackState(code.trim()); }
+  catch (e) { incoming = null; $("inTxt").textContent = "引き継ぎリンクを読めなかった：" + e.message; $("inYes").hidden = true; $("inWrap").hidden = false; return; }
+  $("inYes").hidden = false;
+  $("inTxt").textContent = `別の端末の状態を受け取った：所持 ${incoming.own.size}枚・MIX採用 ${incoming.pick.size}曲。この端末（所持 ${own.size}枚・MIX採用 ${pick.size}曲）を、この内容で上書きする？`;
+  $("inWrap").hidden = false; requestAnimationFrame(() => $("inWrap").scrollIntoView({block: "start"}));
+}
+$("inYes").onclick = () => {
+  if (!incoming) return;
+  own = incoming.own; pick = incoming.pick; artOff = incoming.off; incoming = null;
+  save(); saveArt(); all();
+  $("inWrap").hidden = true; $("syncMsg").textContent = "受け取った内容で上書きした";
+};
+$("inNo").onclick = () => { incoming = null; $("inWrap").hidden = true; };
+$("mkLink").onclick = async () => {
+  const url = syncUrl(), box = $("syncOut");
+  box.value = url; box.hidden = false;
+  if (navigator.share) {
+    try { await navigator.share({title: "Dilated／Likwit チェック引き継ぎ", url}); $("syncMsg").textContent = "送った。受け取る側でリンクを開く"; return; }
+    catch (e) { if (e.name === "AbortError") { $("syncMsg").textContent = ""; return; } }
+  }
+  try { await navigator.clipboard.writeText(url); $("syncMsg").textContent = "リンクをコピーした。メールやLINEで受け取る側へ"; }
+  catch (e) { box.select(); $("syncMsg").textContent = "下のリンクを手動でコピーして"; }
+};
+$("rdCode").onclick = () => { const v = $("syncIn").value, m = v.match(/#s=([\w-]+)/); offer(m ? m[1] : v); };
+function takeHash() {
+  if (!location.hash.startsWith("#s=")) return false;
+  const code = location.hash.slice(3);
+  try { history.replaceState(null, "", "#covers"); } catch (e) {}
+  offer(code); return true;
+}
+
+const VIEWS = ["covers", "albums", "tracks", "buy", "sync", "legend"];
 function show(v) {
   if (!VIEWS.includes(v)) v = "covers";
   VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; $("t-" + x).setAttribute("aria-selected", x === v); });
   if (location.hash !== "#" + v) { try { history.replaceState(null, "", "#" + v); } catch (e) {} }
 }
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) show(b.dataset.v); };
-window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+window.addEventListener("hashchange", () => { if (!takeHash()) show(location.hash.slice(1)); else show("covers"); });
 
-all(); show(location.hash.slice(1)); loadImgs(); autoArt();
+all(); if (takeHash()) show("covers"); else show(location.hash.slice(1)); loadImgs(); autoArt();
 }
 </script>
 </body>
