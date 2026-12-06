@@ -299,7 +299,12 @@ async function itunes(a, country) {
 async function musicbrainz(a) {
   const clean = s => s.replace(/（.*?）/g, "").replace(/"/g, "").trim();
   const q = `releasegroup:"${clean(a.t)}"` + (isVA(a) ? "" : ` AND artist:"${clean(a.a)}"`);
-  const r = await fetch(`https://musicbrainz.org/ws/2/release-group?query=${encodeURIComponent(q)}&fmt=json&limit=5`, {headers: {Accept: "application/json"}});
+  let r;
+  for (let i = 0; i < 4; i++) {
+    r = await fetch(`https://musicbrainz.org/ws/2/release-group?query=${encodeURIComponent(q)}&fmt=json&limit=5`, {headers: {Accept: "application/json"}});
+    if (r.status !== 503 && r.status !== 429) break;
+    await wait(1500 * (i + 1));
+  }
   if (!r.ok) throw new Error("mb " + r.status);
   const j = await r.json();
   for (const g of (j["release-groups"] || [])) {
@@ -315,12 +320,13 @@ async function autoArt() {
   let done = 0;
   for (const a of todo) {
     $("artMsg").textContent = `ジャケを自動取得中 ${done}/${todo.length}`;
-    let u = "";
-    try { u = await itunes(a, "US"); } catch (e) {}
+    let u = "", err = false;
+    try { u = await itunes(a, "US"); } catch (e) { err = true; }
     await wait(3200);
-    if (!u) { try { u = await musicbrainz(a); } catch (e) {} await wait(1200); }
-    if (!u) { try { u = await itunes(a, "JP"); } catch (e) {} await wait(3200); }
-    art[a.id] = u; saveArt(); paint(a.id);
+    if (!u) { try { u = await musicbrainz(a); } catch (e) { err = true; } await wait(1200); }
+    if (!u) { try { u = await itunes(a, "JP"); } catch (e) { err = true; } await wait(3200); }
+    /* 通信エラーで見つからなかった盤は記録しない＝次回の再読み込みで再挑戦 */
+    if (u || !err) { art[a.id] = u; saveArt(); paint(a.id); }
     done++;
   }
   const n = A.filter(a => coverOf(a)).length;
