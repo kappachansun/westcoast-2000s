@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dilated／Likwit 2000–06</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday collector tool: dense, exact, a crate-digger's notebook
+   IDEA a CD rack with Japanese obi strips: each album is a spine on a shelf, owned ones filled in
+   PICTURE the shelf itself, 2000→2006 left to right, spines coloured by 中核／ブリッジ／外側, tap to jump
+   COLOUR white ground, near-black ink, concrete grey field, obi vermilion for bridges
+   TYPE Anton for years and figures + Noto Sans JP for text
+   LAYOUT title band with live counts, full-width shelf, then tabbed lists; phone stacks the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#f1f1ee);--mut:light-dark(#62625e,#a5a5a0);--line:light-dark(#e2e2dd,#2c2c2a);--con:light-dark(#dcdcd6,#2a2a28);--panel:light-dark(#f4f4f0,#1a1a19);--red:light-dark(#e0391f,#ff5c3e);--grey:light-dark(#9a9a94,#76766f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--con)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{margin:0;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1 .num{font-size:1.05em}
+.nw{display:inline-block;white-space:nowrap}
+.lede{margin:8px 0 0;color:var(--mut);max-width:62ch}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font-size:clamp(34px,4vw,46px);line-height:1}
+.stat span{font-size:13px;color:var(--mut)}
+.meter{height:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:6px;width:120px}
+.meter i{display:block;height:100%;background:var(--ink);width:0;transition:width .4s}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat b{font-size:32px}.meter{width:100%}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1><span class="nw">Dilated／Likwit周辺</span> <span class="nw"><span class="num">2000–06</span> 西海岸</span></h1>
+      <p class="lede">CDコレクターのチェックリストとMIX選曲表。ジャケ一覧で手持ちの盤をタップすると所持になる。棚の背表紙は塗りつぶし＝所持。</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b class="num" id="sOwn">0</b><span id="sOwnL">所持 / 0枚</span><div class="meter"><i id="sBar"></i></div></div>
+      <div class="stat"><b class="num" id="sPick">0</b><span>MIX採用曲</span></div>
+      <div class="stat"><b class="num" id="sReady">0</b><span>手持ちCDで使える★★★</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.shelfband{padding-top:24px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.shelf{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 0;scrollbar-width:thin}
+.yr{display:flex;align-items:flex-end;gap:3px;scroll-snap-align:start;flex:none;position:relative;padding-left:10px;margin-left:6px;border-left:1px solid var(--line)}
+.yr:first-child{margin-left:0;border-left:0;padding-left:0}
+.ylab{position:absolute;top:-2px;left:10px;font-size:22px;line-height:1;color:var(--mut)}
+.yr:first-child .ylab{left:0}
+.spines{display:flex;align-items:flex-end;gap:3px;padding-top:28px}
+.sp{flex:none;width:30px;height:var(--h,150px);border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer;padding:6px 0;display:flex;align-items:flex-start;justify-content:center;writing-mode:vertical-rl;font-size:11px;line-height:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:2px 2px 0 0;transition:transform .15s}
+.sp:hover{transform:translateY(-6px)}
+.sp.own{background:var(--c);color:var(--bg)}
+.sp.ref{border-style:dashed}
+.floor{height:8px;background:var(--ink);margin-top:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);padding:10px 0 4px}
+.key i{display:inline-block;width:12px;height:12px;border:2px solid var(--c);vertical-align:-1px;margin-right:6px}
+.key i.f{background:var(--c)}
+@media(max-width:600px){.sp{width:24px;font-size:10px}}
+</style>
+<section class="band shelfband" aria-label="棚">
+  <div class="wrap">
+    <div class="shelf" id="shelf"></div>
+    <div class="floor"></div>
+    <div class="key">
+      <span><i class="f" style="--c:var(--ink)"></i>中核（所持）</span>
+      <span><i style="--c:var(--ink)"></i>中核（未所持）</span>
+      <span><i class="f" style="--c:var(--red)"></i>外側・ブリッジ曲あり</span>
+      <span><i style="--c:var(--grey)"></i>外側</span>
+      <span><i style="--c:var(--grey);border-style:dashed"></i>参考（範囲外）</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{appearance:none;border:0;background:none;padding:14px 16px;min-height:48px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.tab small{font-weight:400;margin-left:6px}
+</style>
+<nav class="tabs band" style="padding-block:0" aria-label="表示切替">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" id="t-covers" data-v="covers">ジャケ一覧</button>
+    <button class="tab" role="tab" id="t-albums" data-v="albums">アルバム<small id="cA"></small></button>
+    <button class="tab" role="tab" id="t-tracks" data-v="tracks">曲<small id="cT"></small></button>
+    <button class="tab" role="tab" id="t-buy" data-v="buy">次に買う盤</button>
+    <button class="tab" role="tab" id="t-legend" data-v="legend">凡例</button>
+  </div>
+</nav>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 220px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px}
+select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:15px}
+.cnt{font-size:13px;color:var(--mut);margin-left:auto}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px 52px minmax(0,1fr) 150px 170px 70px;gap:4px 14px;align-items:start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.row.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{background:color-mix(in srgb,var(--red) 18%,transparent)}100%{background:transparent}}
+.ck{width:24px;height:24px;margin:2px 10px 0 0;accent-color:var(--ink);cursor:pointer}
+.yy{font-size:20px;line-height:1.2}
+.tt{font-weight:700}
+.aa{color:var(--mut);font-size:14px}
+.nn{font-size:13px;color:var(--mut);margin-top:4px}
+.meta{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;border:1.5px solid var(--c);color:var(--c);white-space:nowrap}
+.pill.f{background:var(--c);color:var(--bg)}
+.chk{font-size:12px;color:var(--mut)}
+.empty{padding:28px 4px;color:var(--mut)}
+@media(max-width:900px){.row{grid-template-columns:44px 52px minmax(0,1fr) 150px}.row .hide9{display:none}.row .show9{display:block}}
+.show9{display:none}
+.row.ra{grid-template-columns:44px 64px 52px minmax(0,1fr) 150px 170px 70px}
+.th{width:60px;height:60px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;position:relative;font-size:9px;color:var(--mut);text-align:center;line-height:1.2;padding:2px}
+.th img,.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th.drag{outline:2px dashed var(--red);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:4px 9px;background:var(--bg);cursor:pointer;color:var(--ink);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.mini input{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
+.tile{appearance:none;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;position:relative}
+.cv{aspect-ratio:1;position:relative;background:var(--panel);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;padding:10px;text-align:center;font-size:13px;color:var(--mut);line-height:1.35}
+.tile:not(.own) .cv img{filter:grayscale(1);opacity:.4}
+.tile.own .cv{outline:3px solid var(--ink);outline-offset:-3px}
+.badge{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;z-index:2}
+.tile:not(.own) .badge{display:none}
+.tc{font-size:13px;margin-top:7px;line-height:1.35;color:var(--mut)}
+.tc b{display:block;font-size:14px;color:var(--ink)}
+@media(max-width:900px){.row.ra{grid-template-columns:44px 64px 52px minmax(0,1fr) 150px}}
+@media(max-width:600px){.row.ra{grid-template-columns:40px 60px minmax(0,1fr)}.row.ra .side{grid-column:3}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.row{grid-template-columns:40px minmax(0,1fr);gap:2px 10px}.row .yy{display:none}.row .side{grid-column:2}}
+</style>
+<main class="band">
+  <div class="wrap">
+
+    <section id="v-covers" role="tabpanel" aria-labelledby="t-covers">
+      <div class="bar">
+        <div class="chips" id="kC"></div>
+        <div class="chips" id="oC"></div>
+        <span class="cnt" id="artMsg" aria-live="polite"></span>
+      </div>
+      <div class="grid" id="lC"></div>
+      <p class="meta" style="margin-top:18px">ジャケはページを開いたときにiTunesの検索結果から読み込む（自分で公開したページのみ。claude.ai上では読み込めない）。違う盤が出たり出なかったりしたら「アルバム」タブで自分の画像に差し替えるか、Discogsで確認。</p>
+    </section>
+
+    <section id="v-albums" role="tabpanel" aria-labelledby="t-albums" hidden>
+      <div class="bar">
+        <input class="search" id="qA" type="search" placeholder="アーティスト・タイトル・レーベルで検索" aria-label="アルバム検索">
+        <select id="rA" aria-label="経路で絞り込み"></select>
+      </div>
+      <div class="bar">
+        <div class="chips" id="kA"></div>
+        <div class="chips" id="oA"></div>
+        <span class="cnt" id="nA"></span>
+      </div>
+      <div class="list" id="lA"></div>
+    </section>
+
+    <section id="v-tracks" role="tabpanel" aria-labelledby="t-tracks" hidden>
+      <div class="bar">
+        <input class="search" id="qT" type="search" placeholder="曲名・アーティスト・客演・プロデューサーで検索" aria-label="曲検索">
+        <select id="rT" aria-label="経路で絞り込み"></select>
+      </div>
+      <div class="bar">
+        <div class="chips" id="gT"></div>
+        <div class="chips" id="sT"></div>
+        <div class="chips" id="xT"></div>
+        <span class="cnt" id="nT"></span>
+      </div>
+      <div class="list" id="lT"></div>
+      <div class="bar" style="margin-top:16px">
+        <button class="chip" id="copyPick">採用曲をコピー</button>
+        <button class="chip" id="copyOwn">所持リストをコピー</button>
+        <span class="chk" id="copyMsg" aria-live="polite"></span>
+      </div>
+      <textarea id="copyBox" hidden readonly style="width:100%;min-height:160px;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)"></textarea>
+    </section>
+
+<style>
+.buy{display:grid;gap:10px}
+.bi{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,40%);gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.bi .rk{font-size:28px;line-height:1}
+.bars{display:flex;height:22px;background:var(--panel)}
+.bars i{display:block;height:100%}
+.bl{font-size:13px;color:var(--mut);margin-top:4px}
+@media(max-width:600px){.bi{grid-template-columns:36px minmax(0,1fr)}.bi .bw{grid-column:2}}
+</style>
+    <section id="v-buy" role="tabpanel" aria-labelledby="t-buy" hidden>
+      <h2 style="margin:0 0 4px;font-size:22px">未所持で、選曲候補が多く入っている盤</h2>
+      <p class="meta" style="margin:0 0 14px">曲リストの推し度で点数化（★★★=3、★★=2、★=1）。所持にチェックすると順位が入れ替わる。</p>
+      <div class="buy" id="lB"></div>
+    </section>
+
+<style>
+.lg{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);border-top:1px solid var(--line)}
+.lg dt,.lg dd{margin:0;padding:10px 4px;border-bottom:1px solid var(--line)}
+.lg dt{font-weight:700}
+@media(max-width:600px){.lg{grid-template-columns:minmax(0,1fr)}.lg dt{border-bottom:0;padding-bottom:0}}
+</style>
+    <section id="v-legend" role="tabpanel" aria-labelledby="t-legend" hidden>
+      <dl class="lg" id="lgd"></dl>
+      <p class="meta">チェック（所持・採用）と差し込んだ画像はこのブラウザにだけ保存される。元データのSheetとは同期しない。ブラウザのデータを消すと消える。</p>
+    </section>
+
+  </div>
+</main>
+
+<script>
+{
+const D = {"A":[{"id":0,"y":"2000","yg":"2000","a":"Visionaries","t":"Sophomore Jinx","k":"中核","c":"中核","b":false,"f":"CD","d":"2000-02-08","ty":"アルバム","l":"Up Above","r":"B","n":"1999年表記の資料もあり"},{"id":1,"y":"2000","yg":"2000","a":"Dilated Peoples","t":"The Platform","k":"中核","c":"中核","b":false,"f":"CD","d":"2000-05-23","ty":"アルバム","l":"ABB / Capitol","r":"②","n":""},{"id":2,"y":"2000","yg":"2000","a":"Cali Agents","t":"How the West Was One","k":"中核","c":"中核","b":false,"f":"CD","d":"2000-06-13","ty":"アルバム","l":"Ground Control / Nu Gruv","r":"C","n":"M-Boogie制作曲（Crash the Boards）あり"},{"id":3,"y":"2000","yg":"2000","a":"V.A.（ABB Records）","t":"Always Bigger and Better Vol. 1","k":"中核","c":"中核","b":false,"f":"CD","d":"2000","ty":"コンピ","l":"ABB","r":"A / ②","n":"Rework the Angles (Remix) などDilated音源を収録"},{"id":4,"y":"2000","yg":"2000","a":"V.A.（Rasco presents）","t":"20,000 Leagues Under the Street Vol. 1","k":"中核","c":"中核","b":false,"f":"CD（要確認）","d":"2000","ty":"コンピ","l":"Pockets Linted","r":"C","n":"Planet Asia×SASの初期曲を収録"},{"id":5,"y":"2000","yg":"2000","a":"Planet Asia","t":"The Last Stand","k":"中核","c":"中核","b":false,"f":"EP（形態要確認）","d":"2000","ty":"EP","l":"要確認","r":"C","n":"年は資料により差あり"},{"id":6,"y":"2000","yg":"2000","a":"Mykill Miers","t":"It's Been A Long Time Coming","k":"外側（ブリッジ曲あり）","c":"外側","b":true,"f":"CD","d":"2000","ty":"アルバム","l":"Ill Boogie / Blackberry","r":"H","n":"Rakaa・Planet Asiaが客演。Ill Boogieの入口"},{"id":7,"y":"2000","yg":"2000","a":"Souls of Mischief","t":"Trilogy: Conflict, Climax, Resolution","k":"外側（ブリッジ曲あり）","c":"外側","b":true,"f":"CD","d":"2000","ty":"アルバム","l":"Hieroglyphics Imperium","r":"G","n":"Soundscience（Evidence制作）"},{"id":8,"y":"2000","yg":"2000","a":"Xzibit","t":"Restless","k":"中核","c":"中核","b":false,"f":"CD","d":"2000-12-12","ty":"アルバム","l":"Open Bar / Loud / Epic","r":"①","n":"メジャー作"},{"id":9,"y":"2001","yg":"2001","a":"Self Scientific","t":"The Self Science","k":"中核","c":"中核","b":false,"f":"CD","d":"2001-02-20","ty":"アルバム","l":"SOL Music Works","r":"D","n":"DJ Khalil全面制作"},{"id":10,"y":"2001","yg":"2001","a":"Aceyalone","t":"Accepted Eclectic","k":"外側（ブリッジ曲あり）","c":"外側","b":true,"f":"CD","d":"2001-03-06","ty":"アルバム","l":"Ground Control / Project Blowed","r":"G","n":"Evidence制作曲あり（曲名は要確認）"},{"id":11,"y":"2001","yg":"2001","a":"Declaime","t":"Andsoitisaid","k":"中核","c":"中核","b":false,"f":"CD（要確認）","d":"2001","ty":"アルバム","l":"要確認","r":"①","n":"Dudley Perkinsの別名義"},{"id":12,"y":"2001","yg":"2001","a":"Joey Chavez","t":"The Original Structure","k":"中核","c":"中核","b":false,"f":"EP（形態要確認）","d":"2001","ty":"EP","l":"要確認","r":"④","n":"Rakaa・Evidence・Encoreが客演"},{"id":13,"y":"2001","yg":"2001","a":"Tha Liks","t":"X.O. Experience","k":"中核","c":"中核","b":false,"f":"CD","d":"2001-07-10","ty":"アルバム","l":"Loud","r":"①","n":""},{"id":14,"y":"2001","yg":"2001","a":"Rasco","t":"Hostile Environment","k":"中核","c":"中核","b":false,"f":"CD","d":"2001-08-14","ty":"アルバム","l":"Copasetik","r":"C","n":""},{"id":15,"y":"2001","yg":"2001","a":"O.S.T.","t":"Training Day","k":"中核（収録曲のみ）","c":"中核","b":false,"f":"CD","d":"2001","ty":"サントラ","l":"Priority","r":"③ / D","n":"Golden State Project「Bounce, Rock, Golden State」"},{"id":16,"y":"2001","yg":"2001","a":"Freestyle Fellowship","t":"Temptations","k":"外側","c":"外側","b":false,"f":"CD","d":"2001","ty":"アルバム","l":"Ground Control","r":"G","n":""},{"id":17,"y":"2001","yg":"2001","a":"Mitchy Slick","t":"Trigeration Station","k":"中核","c":"中核","b":false,"f":"CD","d":"2001-10-16","ty":"アルバム","l":"Wrongkind / Presidential","r":"D","n":"11/6表記の資料もあり"},{"id":18,"y":"2001","yg":"2001","a":"Dilated Peoples","t":"Expansion Team","k":"中核","c":"中核","b":false,"f":"CD","d":"2001-10-23","ty":"アルバム","l":"Capitol","r":"②","n":""},{"id":19,"y":"2002","yg":"2002","a":"Babu","t":"Duck Season Vol. 1","k":"中核","c":"中核","b":false,"f":"CD","d":"2002-04-23","ty":"アルバム（ミックス形式）","l":"Sequence","r":"②","n":"Center of Attention（Hiero共演）"},{"id":20,"y":"—","yg":"他","a":"Babu","t":"Duck Season Left Overs","k":"中核","c":"中核","b":false,"f":"12インチ（レコードのみ）","d":"年不明","ty":"12インチ","l":"Beat Junkie Sound","r":"②","n":"Vol. 1から外された2曲。CDなし"},{"id":21,"y":"2002","yg":"2002","a":"King T","t":"The Kingdom Come","k":"中核","c":"中核","b":false,"f":"CD（要確認）","d":"2002","ty":"アルバム","l":"自主","r":"①","n":"旧Aftermath作を自主リリース"},{"id":22,"y":"2002","yg":"2002","a":"Xzibit","t":"Man vs. Machine","k":"中核","c":"中核","b":false,"f":"CD","d":"2002-10-01","ty":"アルバム","l":"Columbia / Loud / Open Bar","r":"①","n":"Golden State Project参加"},{"id":23,"y":"2002","yg":"2002","a":"Freestyle Fellowship","t":"Shockadoom","k":"外側","c":"外側","b":false,"f":"EP（形態要確認）","d":"2002","ty":"EP","l":"要確認","r":"G","n":""},{"id":24,"y":"2003","yg":"2003","a":"Strong Arm Steady","t":"D-Bo Series Vol. 1","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2003","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":25,"y":"2003","yg":"2003","a":"Strong Arm Steady","t":"D-Bo Series Vol. 2","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2003","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":26,"y":"2003","yg":"2003","a":"Strong Arm Steady","t":"Gangs of L.A.","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2003","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":27,"y":"2003","yg":"2003","a":"Strong Arm Steady","t":"The Collectors Edition Vol. 1","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2003","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":28,"y":"2003","yg":"2003","a":"J. Wells","t":"Presents Wolfpac Mixtape","k":"中核（方向性注意）","c":"中核","b":false,"f":"ミックステープCD（要確認）","d":"2003","ty":"ミックステープ","l":"—","r":"①","n":"Dogg Pound寄りの音"},{"id":29,"y":"2003","yg":"2003","a":"Rasco & the Cali Agents","t":"Presents Hip-Hop Classics Vol. 1","k":"中核","c":"中核","b":false,"f":"CD","d":"2003","ty":"コンピ","l":"Copasetik","r":"C","n":""},{"id":30,"y":"2003","yg":"2003","a":"Wildchild","t":"Secondary Protocol","k":"中核","c":"中核","b":false,"f":"CD","d":"2003-04-22","ty":"アルバム","l":"Stones Throw","r":"①","n":"Madlib / Oh No制作"},{"id":31,"y":"2003","yg":"2003","a":"Defari","t":"Odds & Evens","k":"中核","c":"中核","b":false,"f":"CD","d":"2003-07-15","ty":"アルバム","l":"High Times","r":"①","n":""},{"id":32,"y":"2003","yg":"2003","a":"Dudley Perkins","t":"A Lil' Light","k":"中核","c":"中核","b":false,"f":"CD","d":"2003-07-15","ty":"アルバム","l":"Stones Throw","r":"①","n":"Declaime別名義。全曲Madlib制作、R&B寄り"},{"id":33,"y":"2003","yg":"2003","a":"Babu","t":"Duck Season Vol. 2","k":"中核","c":"中核","b":false,"f":"CD","d":"2003-08-26","ty":"アルバム（ミックス形式）","l":"Sequence","r":"②","n":""},{"id":34,"y":"2003","yg":"2003","a":"Rasco","t":"Escape from Alcatraz","k":"中核","c":"中核","b":false,"f":"CD","d":"2003-09-09","ty":"アルバム","l":"Coup d'État","r":"C","n":""},{"id":35,"y":"2004","yg":"2004","a":"Visionaries","t":"Pangaea","k":"中核","c":"中核","b":false,"f":"CD","d":"2004-02-24","ty":"アルバム","l":"Up Above","r":"B","n":"Momentum（Evidence制作）"},{"id":36,"y":"2004","yg":"2004","a":"Cali Agents","t":"Head of the State","k":"中核","c":"中核","b":false,"f":"CD","d":"2004-03-09","ty":"EP","l":"Pockets Linted","r":"C","n":""},{"id":37,"y":"2004","yg":"2004","a":"Dilated Peoples","t":"Neighborhood Watch","k":"中核","c":"中核","b":false,"f":"CD","d":"2004-04-06","ty":"アルバム","l":"Capitol","r":"②","n":""},{"id":38,"y":"2004","yg":"2004","a":"Lootpack","t":"The Lost Tapes","k":"中核","c":"中核","b":false,"f":"CD / LP（要確認）","d":"2004-04-13","ty":"未発表集","l":"Crate Diggas Palace","r":"①","n":"1994〜96年録音"},{"id":39,"y":"2004","yg":"2004","a":"The Alchemist","t":"1st Infantry","k":"中核（収録曲のみ・特別枠）","c":"中核","b":false,"f":"CD","d":"2004","ty":"アルバム","l":"ALC / Koch","r":"特別枠","n":"For the Record（Dilated）。発売日は6/29と9/21で資料差"},{"id":40,"y":"2004","yg":"2004","a":"Planet Asia","t":"The Grand Opening","k":"中核","c":"中核","b":false,"f":"CD","d":"2004","ty":"アルバム","l":"Avatar","r":"C","n":""},{"id":41,"y":"2004","yg":"2004","a":"Rasco","t":"The Minority Report","k":"中核","c":"中核","b":false,"f":"CD（要確認）","d":"2004","ty":"アルバム","l":"Pockets Linted","r":"C","n":""},{"id":42,"y":"2004","yg":"2004","a":"Wildchild","t":"The Jackal","k":"中核","c":"中核","b":false,"f":"EP（形態要確認）","d":"2004","ty":"EP","l":"要確認","r":"①","n":""},{"id":43,"y":"2004","yg":"2004","a":"Declaime","t":"Conversations with Dudley","k":"中核","c":"中核","b":false,"f":"CD（要確認）","d":"2004","ty":"アルバム","l":"要確認","r":"①","n":""},{"id":44,"y":"2004","yg":"2004","a":"Strong Arm Steady","t":"L.A. Ballin' 2004: All-Star Edition","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2004","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":45,"y":"2004","yg":"2004","a":"Oh No","t":"The Disrupt","k":"外側（ブリッジ曲あり）","c":"外側","b":true,"f":"CD","d":"2004-10-05","ty":"アルバム","l":"Stones Throw","r":"E（特別枠）","n":"Wildchildが2曲客演"},{"id":46,"y":"2004","yg":"2004","a":"Phil da Agony","t":"The Aromatic Album","k":"中核","c":"中核","b":false,"f":"CD","d":"2004-10-19","ty":"アルバム","l":"要確認","r":"D","n":"2009年の再発表記の資料もあり"},{"id":47,"y":"2004","yg":"2004","a":"Xzibit","t":"Weapons of Mass Destruction","k":"中核","c":"中核","b":false,"f":"CD","d":"2004-12-14","ty":"アルバム","l":"Columbia / Open Bar","r":"①","n":"SAS参加曲が4曲"},{"id":48,"y":"2005","yg":"2005","a":"Likwit Junkies","t":"The L.J.'s","k":"中核","c":"中核","b":false,"f":"CD","d":"2005-03-22","ty":"アルバム","l":"ABB","r":"③","n":""},{"id":49,"y":"2005","yg":"2005","a":"M.E.D.（Medaphoar）","t":"Push Comes to Shove","k":"外側","c":"外側","b":false,"f":"CD","d":"2005-05-31","ty":"アルバム","l":"Stones Throw","r":"E（特別枠）","n":""},{"id":50,"y":"2005","yg":"2005","a":"Evidence","t":"Another Sound Mission Vol. 1","k":"中核","c":"中核","b":false,"f":"形態要確認","d":"2005","ty":"コンピ / ミックス","l":"要確認","r":"②","n":"Alchemist・Defariらのショーケース"},{"id":51,"y":"2005","yg":"2005","a":"Planet Asia","t":"Jewelry Box Sessions: Part One","k":"中核","c":"中核","b":false,"f":"形態要確認","d":"2005","ty":"アルバム","l":"要確認","r":"C","n":"King Medallions名義"},{"id":52,"y":"2005","yg":"2005","a":"Rasco","t":"The Dick Swanson Theory","k":"中核","c":"中核","b":false,"f":"CD（要確認）","d":"2005","ty":"アルバム","l":"Pockets Linted","r":"C","n":""},{"id":53,"y":"2005","yg":"2005","a":"J. Wells","t":"Digital Master Vol. 1","k":"中核（方向性注意）","c":"中核","b":false,"f":"形態要確認","d":"2005","ty":"アルバム","l":"要確認","r":"①","n":"Dogg Pound寄りの音"},{"id":54,"y":"2005","yg":"2005","a":"Ras Kass","t":"Institutionalized","k":"中核","c":"中核","b":false,"f":"CD","d":"2005-09-30","ty":"ミックステープ（市販）","l":"要確認","r":"D","n":"AllMusicは2006-03-20表記"},{"id":55,"y":"2005","yg":"2005","a":"Self Scientific","t":"Change","k":"中核","c":"中核","b":false,"f":"CD","d":"2005-10-25","ty":"アルバム","l":"要確認","r":"D","n":""},{"id":56,"y":"2006","yg":"2006","a":"Tha Alkaholiks","t":"Firewater","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-01-24","ty":"アルバム","l":"Waxploitation / Koch","r":"①","n":"グループ最終作"},{"id":57,"y":"2006","yg":"2006","a":"Aceyalone & RJD2","t":"Magnificent City","k":"外側","c":"外側","b":false,"f":"CD","d":"2006-02-07","ty":"アルバム","l":"Decon / Project Blowed","r":"G","n":""},{"id":58,"y":"2006","yg":"2006","a":"Dilated Peoples","t":"20/20","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-02-21","ty":"アルバム","l":"ABB / Capitol","r":"②","n":"日本盤ボーナス：Alarm Clock Music (Remix)"},{"id":59,"y":"2006","yg":"2006","a":"Strong Arm Steady","t":"O-Dog Series Vol. 1","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2006","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":60,"y":"2006","yg":"2006","a":"Strong Arm Steady","t":"Green Up","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2006","ty":"ミックステープ","l":"—","r":"D","n":""},{"id":61,"y":"2006","yg":"2006","a":"Strong Arm Steady","t":"Strong Arm Radio: Klack Music – Blacksmith Edition","k":"中核","c":"中核","b":false,"f":"ミックステープCD","d":"2006","ty":"ミックステープ","l":"Blacksmith","r":"D","n":""},{"id":62,"y":"2006","yg":"2006","a":"Oh No","t":"Exodus Into Unheard Rhythms","k":"外側（ブリッジ曲あり）","c":"外側","b":true,"f":"CD","d":"2006-08","ty":"アルバム","l":"Stones Throw","r":"E（特別枠）","n":"Beware（Cali Agents客演）"},{"id":63,"y":"2006","yg":"2006","a":"Defari","t":"Street Music","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-08-08","ty":"アルバム","l":"ABB","r":"①","n":""},{"id":64,"y":"2006","yg":"2006","a":"Mitchy Slick","t":"Urban Survival Syndrome","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-09-12","ty":"アルバム","l":"Angeles / Fontana","r":"D","n":""},{"id":65,"y":"2006","yg":"2006","a":"Planet Asia","t":"The Medicine","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-10-03","ty":"アルバム","l":"ABB / Battle Axe","r":"C","n":"Evidenceが制作で関与"},{"id":66,"y":"2006","yg":"2006","a":"Visionaries","t":"We Are the Ones (We've Been Waiting For)","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-10-03","ty":"アルバム","l":"Up Above","r":"B","n":""},{"id":67,"y":"2006","yg":"2006","a":"Dudley Perkins","t":"Expressions (2012 A.U.)","k":"中核","c":"中核","b":false,"f":"CD","d":"2006","ty":"アルバム","l":"Stones Throw","r":"①","n":""},{"id":68,"y":"2006","yg":"2006","a":"Xzibit","t":"Full Circle","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-10-17","ty":"アルバム","l":"Open Bar / Koch","r":"①","n":""},{"id":69,"y":"2006","yg":"2006","a":"Cali Agents","t":"Fire & Ice","k":"中核","c":"中核","b":false,"f":"CD","d":"2006-11-07","ty":"アルバム","l":"Pockets Linted","r":"C","n":""},{"id":70,"y":"要確認","yg":"他","a":"V.A.（M-Boogie）","t":"Laid in Full Chapter 2","k":"外側","c":"外側","b":false,"f":"CD（要確認）","d":"年要確認","ty":"コンピ","l":"Ill Boogie","r":"H","n":"東海岸勢も混在。西海岸の曲だけ拾う"},{"id":71,"y":"1999","yg":"参考","a":"V.A.（M-Boogie）","t":"Laid in Full","k":"参考（範囲外）","c":"参考","b":false,"f":"CD","d":"1999","ty":"コンピ","l":"Blackberry","r":"H","n":"Rasco feat. Defari & Evidence「Major League」収録"},{"id":72,"y":"1999","yg":"参考","a":"Swollen Members","t":"Balance","k":"参考（範囲外）","c":"参考","b":false,"f":"CD","d":"1999-05-31","ty":"アルバム","l":"Battle Axe","r":"F","n":"Counter Parts（Evidence・Rakaa）"},{"id":73,"y":"2007","yg":"参考","a":"Evidence","t":"The Weatherman LP","k":"参考（範囲外）","c":"参考","b":false,"f":"CD","d":"2007-03-20","ty":"アルバム","l":"ABB","r":"②","n":""},{"id":74,"y":"2007","yg":"参考","a":"Strong Arm Steady","t":"Deep Hearted","k":"参考（範囲外）","c":"参考","b":false,"f":"CD","d":"2007","ty":"アルバム","l":"要確認","r":"D","n":""},{"id":75,"y":"2007","yg":"参考","a":"Dilated Peoples","t":"The Release Party","k":"参考（範囲外）","c":"参考","b":false,"f":"CD + DVD","d":"2007","ty":"ライブ / 映像","l":"Decon","r":"②","n":""}],"T":[{"id":0,"o":"★★★","g":"中核","t":"The Platform","a":"Dilated Peoples","ft":"","cd":"The Platform","f":"CD","y":"2000","p":"The Alchemist","r":"②","n":"","al":[1]},{"id":1,"o":"★★","g":"ブリッジ","t":"No Retreat","a":"Dilated Peoples","ft":"B-Real","cd":"The Platform","f":"CD","y":"2000","p":"T-Ray","r":"②","n":"Cypress Hill勢（西海岸）","al":[1]},{"id":2,"o":"★★★","g":"中核","t":"Right On","a":"Dilated Peoples","ft":"Tha Alkaholiks","cd":"The Platform","f":"CD","y":"2000","p":"E-Swift","r":"① / ②","n":"Dilated×Liksの象徴的な共演","al":[1]},{"id":3,"o":"★★★","g":"中核","t":"Work the Angles","a":"Dilated Peoples","ft":"","cd":"The Platform","f":"CD","y":"2000","p":"KutMasta Kurt","r":"②","n":"Kurtは特別枠","al":[1]},{"id":4,"o":"★★★","g":"中核","t":"Ear Drums Pop (Remix)","a":"Dilated Peoples","ft":"Planet Asia, Defari, Everlast, Phil Da Agony","cd":"The Platform","f":"CD","y":"2000","p":"Joey Chavez","r":"① / ② / C","n":"ポッセカット","al":[1]},{"id":5,"o":"★★","g":"ブリッジ","t":"The Shape of Things to Come","a":"Dilated Peoples","ft":"Aceyalone","cd":"The Platform","f":"CD","y":"2000","p":"Evidence, Joey Chavez","r":"G","n":"Freestyle Fellowshipへの分岐点","al":[1]},{"id":6,"o":"★","g":"中核","t":"Years in the Making","a":"Dilated Peoples","ft":"","cd":"The Platform","f":"CD","y":"2000","p":"Joey Chavez","r":"② / ④","n":"","al":[1]},{"id":7,"o":"★★","g":"ブリッジ","t":"Rework the Angles (Remix)","a":"Dilated Peoples","ft":"AG, Defari, Xzibit","cd":"Always Bigger and Better Vol. 1","f":"CD","y":"2000","p":"要確認","r":"A","n":"AGはD.I.T.C.（東海岸）","al":[3]},{"id":8,"o":"★","g":"中核","t":"This Year","a":"Joey Chavez & Dilated Peoples","ft":"","cd":"Always Bigger and Better Vol. 1","f":"CD","y":"2000","p":"Joey Chavez, Julian Ware","r":"A / ④","n":"","al":[3]},{"id":9,"o":"★★","g":"中核","t":"How the West Was One","a":"Cali Agents","ft":"","cd":"How the West Was One","f":"CD","y":"2000","p":"Paul Nice","r":"C","n":"","al":[2]},{"id":10,"o":"★★","g":"ブリッジ","t":"Crash the Boards","a":"Cali Agents","ft":"","cd":"How the West Was One","f":"CD","y":"2000","p":"M-Boogie","r":"C / H","n":"M-Boogie制作","al":[2]},{"id":11,"o":"★","g":"中核","t":"Up Close and Personal","a":"Cali Agents","ft":"","cd":"How the West Was One","f":"CD","y":"2000","p":"Madlib","r":"C","n":"Madlib制作","al":[2]},{"id":12,"o":"★★","g":"中核","t":"Fire Wit Fire","a":"Planet Asia","ft":"Jay 211, Strong Arm Steady","cd":"20,000 Leagues Under the Street Vol. 1","f":"CD（要確認）","y":"2000","p":"DJ Khalil","r":"C / D","n":"SASの初期音源","al":[4]},{"id":13,"o":"★","g":"中核","t":"Millennium Thrust","a":"Planet Asia","ft":"Self Scientific","cd":"20,000 Leagues Under the Street Vol. 1","f":"CD（要確認）","y":"2000","p":"DJ Khalil","r":"C / D","n":"","al":[4]},{"id":14,"o":"★★","g":"ブリッジ","t":"Do the Math","a":"Mykill Miers","ft":"Rakaa Iriscience","cd":"It's Been A Long Time Coming","f":"CD","y":"2000","p":"M-Boogie（cuts: DJ Revolution）","r":"H","n":"Ill Boogieの入口","al":[6]},{"id":15,"o":"★","g":"ブリッジ","t":"Everyday Ritual","a":"Mykill Miers","ft":"Planet Asia","cd":"It's Been A Long Time Coming","f":"CD","y":"2000","p":"M-Boogie","r":"H","n":"","al":[6]},{"id":16,"o":"★","g":"ブリッジ","t":"Soundscience","a":"Souls of Mischief","ft":"","cd":"Trilogy: Conflict, Climax, Resolution","f":"CD","y":"2000","p":"Evidence","r":"G","n":"Hiero側の曲をEvidenceが制作","al":[7]},{"id":17,"o":"★★","g":"中核","t":"Loud & Clear","a":"Xzibit","ft":"Butch Cassidy, Defari, King Tee","cd":"Restless","f":"CD","y":"2000","p":"Battlecat","r":"①","n":"","al":[8]},{"id":18,"o":"★","g":"ブリッジ","t":"Alkaholik","a":"Xzibit","ft":"Erick Sermon, J-Ro, Tash","cd":"Restless","f":"CD","y":"2000","p":"Erick Sermon","r":"①","n":"Erick Sermonは東海岸","al":[8]},{"id":19,"o":"★","g":"ブリッジ","t":"Rimz & Tirez","a":"Xzibit","ft":"Defari, Goldie Loc, Kokane","cd":"Restless","f":"CD","y":"2000","p":"Soopafly","r":"①","n":"Dogg Pound系","al":[8]},{"id":20,"o":"★★","g":"中核","t":"Return","a":"Self Scientific","ft":"","cd":"The Self Science","f":"CD","y":"2001","p":"DJ Khalil","r":"D","n":"1998年の12インチ曲を収録","al":[9]},{"id":21,"o":"★★★","g":"中核","t":"Bar Code","a":"Tha Liks","ft":"Xzibit","cd":"X.O. Experience","f":"CD","y":"2001","p":"E-Swift","r":"①","n":"","al":[13]},{"id":22,"o":"★★","g":"中核","t":"My Dear","a":"Tha Liks","ft":"Defari","cd":"X.O. Experience","f":"CD","y":"2001","p":"E-Swift","r":"①","n":"","al":[13]},{"id":23,"o":"★★","g":"中核","t":"The Bubble","a":"Tha Liks","ft":"King Tee","cd":"X.O. Experience","f":"CD","y":"2001","p":"E-Swift（scratch: DJ Revolution）","r":"①","n":"","al":[13]},{"id":24,"o":"★","g":"中核","t":"151","a":"Tha Liks","ft":"Xzibit","cd":"X.O. Experience","f":"CD","y":"2001","p":"DJ Twinz","r":"①","n":"","al":[13]},{"id":25,"o":"★","g":"ブリッジ","t":"Promote Violins","a":"Tha Liks","ft":"Kurupt","cd":"X.O. Experience","f":"CD","y":"2001","p":"E-Swift","r":"①","n":"Dogg Pound","al":[13]},{"id":26,"o":"★","g":"中核","t":"What Y'all Want","a":"Rasco","ft":"Planet Asia, 427","cd":"Hostile Environment","f":"CD","y":"2001","p":"Roddy Rod","r":"C","n":"","al":[14]},{"id":27,"o":"★★★","g":"中核","t":"Bounce, Rock, Golden State","a":"Xzibit, Ras Kass, Saafir","ft":"","cd":"Training Day (O.S.T.)","f":"CD","y":"2001","p":"要確認","r":"③ / D","n":"Golden State Project","al":[15]},{"id":28,"o":"★","g":"中核","t":"People & Places","a":"Joey Chavez","ft":"Evidence","cd":"The Original Structure","f":"EP（形態要確認）","y":"2001","p":"Joey Chavez","r":"④","n":"","al":[12]},{"id":29,"o":"★","g":"中核","t":"Live","a":"Joey Chavez","ft":"Rakaa Iriscience","cd":"The Original Structure","f":"EP（形態要確認）","y":"2001","p":"Joey Chavez","r":"④","n":"","al":[12]},{"id":30,"o":"★★★","g":"中核","t":"Live on Stage","a":"Dilated Peoples","ft":"","cd":"Expansion Team","f":"CD","y":"2001","p":"The Alchemist","r":"②","n":"","al":[18]},{"id":31,"o":"★★","g":"中核","t":"Worst Comes to Worst","a":"Dilated Peoples","ft":"Guru（追加ボーカル）","cd":"Expansion Team","f":"CD","y":"2001","p":"The Alchemist","r":"②","n":"UKチャート入り","al":[18]},{"id":32,"o":"★★★","g":"中核","t":"Heavy Rotation","a":"Dilated Peoples","ft":"Tha Liks","cd":"Expansion Team","f":"CD","y":"2001","p":"Evidence","r":"① / ②","n":"","al":[18]},{"id":33,"o":"★★","g":"中核","t":"Dilated Junkies","a":"Dilated Peoples","ft":"J. Rocc, DJ Rhettmatic, Melo-D","cd":"Expansion Team","f":"CD","y":"2001","p":"Evidence, DJ Babu","r":"B","n":"Beat Junkies勢","al":[18]},{"id":34,"o":"★","g":"ブリッジ","t":"Hard Hitters","a":"Dilated Peoples","ft":"Black Thought","cd":"Expansion Team","f":"CD","y":"2001","p":"DJ Babu","r":"②","n":"東海岸","al":[18]},{"id":35,"o":"★","g":"中核","t":"Defari Interlude / Phil da Agony Interlude","a":"Dilated Peoples","ft":"Defari / Phil da Agony","cd":"Expansion Team","f":"CD","y":"2001","p":"Evidence / DJ Babu","r":"①","n":"つなぎに使える短尺","al":[18]},{"id":36,"o":"★★★","g":"ブリッジ","t":"Center of Attention","a":"Babu","ft":"Dilated Peoples, Souls of Mischief, Pep Love, Domino","cd":"Duck Season Vol. 1","f":"CD","y":"2002","p":"要確認","r":"G","n":"2001年録音のHiero共演","al":[19]},{"id":37,"o":"★★★","g":"中核","t":"Behold My Life","a":"Defari","ft":"","cd":"Duck Season Vol. 1","f":"CD","y":"2002","p":"DJ Babu（要確認）","r":"①","n":"原曲。Remixは2003年","al":[19]},{"id":38,"o":"★","g":"ブリッジ","t":"Duck Season","a":"Babu","ft":"The Beatnuts, Al' Tariq","cd":"Duck Season Vol. 1","f":"CD","y":"2002","p":"Babu","r":"②","n":"東海岸（後のLiknuts）","al":[19]},{"id":39,"o":"★★","g":"中核","t":"Harder","a":"Xzibit","ft":"The Golden State Project","cd":"Man vs. Machine","f":"CD","y":"2002","p":"Jelly Roll","r":"③ / D","n":"","al":[22]},{"id":40,"o":"★★★","g":"中核","t":"The Come Off","a":"Wildchild","ft":"Phil Da Agony, Tha Liks","cd":"Secondary Protocol","f":"CD","y":"2003","p":"要確認（Madlib / Oh No）","r":"①","n":"","al":[30]},{"id":41,"o":"★★","g":"ブリッジ","t":"Bounce","a":"Wildchild","ft":"Planet Asia, Aceyalone, Spontaneous","cd":"Secondary Protocol","f":"CD","y":"2003","p":"要確認（Madlib / Oh No）","r":"G","n":"Freestyle Fellowshipへの分岐点","al":[30]},{"id":42,"o":"★★","g":"中核","t":"Code Red","a":"Wildchild","ft":"","cd":"Secondary Protocol","f":"CD","y":"2003","p":"要確認（Madlib / Oh No）","r":"①","n":"シングル曲","al":[30]},{"id":43,"o":"★","g":"ブリッジ","t":"Knicknack 2002","a":"Wildchild","ft":"Percee P, Medaphoar","cd":"Secondary Protocol","f":"CD","y":"2003","p":"Madlib","r":"E","n":"","al":[30]},{"id":44,"o":"★","g":"中核","t":"Operation Radio Raid","a":"Wildchild","ft":"LMNO","cd":"Secondary Protocol","f":"CD","y":"2003","p":"Madlib","r":"B","n":"","al":[30]},{"id":45,"o":"★","g":"ブリッジ","t":"Heartbeat","a":"Wildchild","ft":"Oh No","cd":"Secondary Protocol","f":"CD","y":"2003","p":"Madlib","r":"E","n":"","al":[30]},{"id":46,"o":"★★★","g":"中核","t":"Behold My Life (Remix)","a":"Defari","ft":"Rakaa Iriscience, Evidence","cd":"Odds & Evens／Duck Season Vol. 2","f":"CD","y":"2003","p":"DJ Babu","r":"① / ②","n":"どちらのCDにも収録","al":[31,33]},{"id":47,"o":"★★","g":"中核","t":"Xtra Thump","a":"Defari","ft":"Tash","cd":"Odds & Evens","f":"CD","y":"2003","p":"要確認","r":"①","n":"","al":[31]},{"id":48,"o":"★★","g":"中核","t":"Los Angelinos","a":"Defari","ft":"Evidence","cd":"Odds & Evens","f":"CD","y":"2003","p":"要確認","r":"①","n":"","al":[31]},{"id":49,"o":"★","g":"中核","t":"Pour More Likwit","a":"Defari","ft":"J-Ro","cd":"Odds & Evens","f":"CD","y":"2003","p":"要確認","r":"①","n":"","al":[31]},{"id":50,"o":"★","g":"中核","t":"Flowers","a":"Dudley Perkins","ft":"","cd":"A Lil' Light","f":"CD","y":"2003","p":"Madlib","r":"①","n":"R&B寄り","al":[32]},{"id":51,"o":"★★","g":"中核","t":"Ends to Means","a":"Rakaa Iriscience","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"Jake One","r":"②","n":"","al":[33]},{"id":52,"o":"★★","g":"中核","t":"Do for Self","a":"Chace Infinite","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"要確認","r":"D","n":"","al":[33]},{"id":53,"o":"★","g":"中核","t":"Elevate, Build & Create","a":"Phil Da Agony","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"要確認","r":"①","n":"","al":[33]},{"id":54,"o":"★★★","g":"中核","t":"Right or Wrong","a":"Planet Asia","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"Evidence","r":"C","n":"Avatarの12インチにも収録","al":[33]},{"id":55,"o":"★★★","g":"ブリッジ","t":"Time to Rep","a":"Medaphoar, Oh No, Wildchild","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"要確認","r":"E","n":"「Time to Rip」との表記揺れあり","al":[33]},{"id":56,"o":"★★","g":"中核","t":"The Song","a":"Likwit Junkies","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"DJ Babu","r":"③","n":"","al":[33]},{"id":57,"o":"★","g":"中核","t":"Live From Defcon (Freestyle)","a":"Defari, Phil Da Agony, Krondon, Planet Asia","ft":"","cd":"Duck Season Vol. 2","f":"CD","y":"2003","p":"—","r":"① / D","n":"スキット扱い","al":[33]},{"id":58,"o":"★★","g":"中核","t":"Momentum","a":"Visionaries","ft":"","cd":"Pangaea","f":"CD","y":"2004","p":"Evidence","r":"B","n":"","al":[35]},{"id":59,"o":"★★★","g":"中核","t":"Marathon","a":"Dilated Peoples","ft":"","cd":"Neighborhood Watch","f":"CD","y":"2004","p":"The Alchemist","r":"②","n":"","al":[37]},{"id":60,"o":"★★★","g":"中核","t":"Closed Session","a":"Dilated Peoples","ft":"Defari, Phil da Agony, Planet Asia","cd":"Neighborhood Watch","f":"CD","y":"2004","p":"DJ Babu","r":"① / ② / C","n":"","al":[37]},{"id":61,"o":"★","g":"中核","t":"Reach Us","a":"Dilated Peoples","ft":"","cd":"Neighborhood Watch","f":"CD","y":"2004","p":"Joey Chavez","r":"②","n":"","al":[37]},{"id":62,"o":"★","g":"中核","t":"Big Business","a":"Dilated Peoples","ft":"2Mex（追加ボーカル）","cd":"Neighborhood Watch","f":"CD","y":"2004","p":"DJ Babu, Rakaa","r":"B","n":"","al":[37]},{"id":63,"o":"★","g":"ブリッジ","t":"Poisonous","a":"Dilated Peoples","ft":"Devin the Dude","cd":"Neighborhood Watch","f":"CD","y":"2004","p":"The Alchemist","r":"②","n":"南部","al":[37]},{"id":64,"o":"★","g":"ブリッジ","t":"This Way","a":"Dilated Peoples","ft":"Kanye West","cd":"Neighborhood Watch","f":"CD","y":"2004","p":"Kanye West","r":"②","n":"UKヒット","al":[37]},{"id":65,"o":"★★★","g":"中核","t":"For the Record","a":"The Alchemist","ft":"Dilated Peoples","cd":"1st Infantry","f":"CD","y":"2004","p":"The Alchemist","r":"特別枠","n":"","al":[39]},{"id":66,"o":"★★","g":"ブリッジ","t":"Stomp That, V. 2","a":"Oh No","ft":"Wildchild","cd":"The Disrupt","f":"CD","y":"2004","p":"Madlib","r":"E","n":"","al":[45]},{"id":67,"o":"★","g":"ブリッジ","t":"WTF","a":"Oh No","ft":"Wildchild","cd":"The Disrupt","f":"CD","y":"2004","p":"Oh No","r":"E","n":"","al":[45]},{"id":68,"o":"★","g":"外側","t":"The Ride","a":"Oh No","ft":"Medaphoar","cd":"The Disrupt","f":"CD","y":"2004","p":"Oh No","r":"E","n":"","al":[45]},{"id":69,"o":"★★★","g":"中核","t":"I Can't Believe","a":"Phil da Agony","ft":"Xzibit, Krondon","cd":"The Aromatic Album","f":"CD","y":"2004","p":"DJ Khalil","r":"D","n":"","al":[46]},{"id":70,"o":"★★","g":"中核","t":"Pat Jenkins","a":"Phil da Agony","ft":"Planet Asia","cd":"The Aromatic Album","f":"CD","y":"2004","p":"要確認","r":"D / C","n":"","al":[46]},{"id":71,"o":"★","g":"中核","t":"Aromatic Intro / The Opera","a":"Phil da Agony","ft":"Mitchy Slick","cd":"The Aromatic Album","f":"CD","y":"2004","p":"要確認","r":"D","n":"","al":[46]},{"id":72,"o":"★","g":"ブリッジ","t":"Thousand Words","a":"Phil da Agony","ft":"Raekwon, Self Scientific","cd":"The Aromatic Album","f":"CD","y":"2004","p":"DJ Khalil","r":"D","n":"Raekwonは東海岸","al":[46]},{"id":73,"o":"★★★","g":"中核","t":"Beware of Us","a":"Xzibit","ft":"Strong Arm Steady","cd":"Weapons of Mass Destruction","f":"CD","y":"2004","p":"DJ Khalil","r":"D","n":"","al":[47]},{"id":74,"o":"★★","g":"中核","t":"Klack","a":"Xzibit","ft":"Strong Arm Steady","cd":"Weapons of Mass Destruction","f":"CD","y":"2004","p":"DJ Khalil","r":"D","n":"","al":[47]},{"id":75,"o":"★","g":"中核","t":"Criminal Set","a":"Xzibit","ft":"Krondon","cd":"Weapons of Mass Destruction","f":"CD","y":"2004","p":"Battlecat","r":"D","n":"","al":[47]},{"id":76,"o":"★","g":"中核","t":"Crazy Ho","a":"Xzibit","ft":"Strong Arm Steady, Suga Free, Butch Cassidy","cd":"Weapons of Mass Destruction","f":"CD","y":"2004","p":"DJ Khalil","r":"D","n":"","al":[47]},{"id":77,"o":"★★★","g":"中核","t":"Strength in Numbers","a":"Likwit Junkies","ft":"Phil Da Agony, Evidence","cd":"The L.J.'s","f":"CD","y":"2005","p":"DJ Babu","r":"③","n":"","al":[48]},{"id":78,"o":"★★★","g":"中核","t":"One Time","a":"Likwit Junkies","ft":"Krondon, Planet Asia","cd":"The L.J.'s","f":"CD","y":"2005","p":"DJ Babu","r":"③","n":"","al":[48]},{"id":79,"o":"★★","g":"中核","t":"Dark Ends","a":"Likwit Junkies","ft":"Rakaa Iriscience","cd":"The L.J.'s","f":"CD","y":"2005","p":"DJ Babu","r":"③","n":"","al":[48]},{"id":80,"o":"★★","g":"中核","t":"The Hop","a":"Likwit Junkies","ft":"","cd":"The L.J.'s","f":"CD","y":"2005","p":"DJ Babu","r":"③","n":"2004年に12インチで先行","al":[48]},{"id":81,"o":"★","g":"中核","t":"Keep Doin' It","a":"Likwit Junkies","ft":"","cd":"The L.J.'s","f":"CD","y":"2005","p":"DJ Babu","r":"③","n":"2003年に12インチで先行","al":[48]},{"id":82,"o":"★★★","g":"中核","t":"Handle It","a":"Tha Alkaholiks","ft":"","cd":"Firewater","f":"CD","y":"2006","p":"Evidence, E-Swift","r":"① / ②","n":"","al":[56]},{"id":83,"o":"★★","g":"中核","t":"Over Here","a":"Tha Alkaholiks","ft":"King T","cd":"Firewater","f":"CD","y":"2006","p":"E-Swift","r":"①","n":"","al":[56]},{"id":84,"o":"★","g":"中核","t":"Hangover","a":"Tha Alkaholiks","ft":"Styliztik Jones, Bishop Lamont","cd":"Firewater","f":"CD","y":"2006","p":"E-Swift","r":"①","n":"","al":[56]},{"id":85,"o":"★★★","g":"中核","t":"Back Again","a":"Dilated Peoples","ft":"","cd":"20/20","f":"CD","y":"2006","p":"The Alchemist","r":"②","n":"","al":[58]},{"id":86,"o":"★★★","g":"中核","t":"Olde English","a":"Dilated Peoples","ft":"Defari","cd":"20/20","f":"CD","y":"2006","p":"Sid Roams","r":"① / ②","n":"","al":[58]},{"id":87,"o":"★★","g":"中核","t":"Rapid Transit","a":"Dilated Peoples","ft":"Krondon","cd":"20/20","f":"CD","y":"2006","p":"Evidence","r":"D","n":"","al":[58]},{"id":88,"o":"★","g":"ブリッジ","t":"Kindness for Weakness","a":"Dilated Peoples","ft":"Talib Kweli","cd":"20/20","f":"CD","y":"2006","p":"Evidence","r":"②","n":"東海岸","al":[58]},{"id":89,"o":"★","g":"中核","t":"Alarm Clock Music","a":"Dilated Peoples","ft":"","cd":"20/20","f":"CD","y":"2006","p":"DJ Babu","r":"②","n":"日本盤にRemixあり","al":[58]},{"id":90,"o":"★★","g":"ブリッジ","t":"Beware","a":"Oh No","ft":"Cali Agents","cd":"Exodus Into Unheard Rhythms","f":"CD","y":"2006","p":"Oh No","r":"E / C","n":"","al":[62]},{"id":91,"o":"★","g":"ブリッジ","t":"Hank","a":"Oh No","ft":"LMNO","cd":"Exodus Into Unheard Rhythms","f":"CD","y":"2006","p":"Oh No","r":"E / B","n":"","al":[62]},{"id":92,"o":"★★★","g":"中核","t":"Clowns","a":"Defari","ft":"Dilated Peoples","cd":"Street Music","f":"CD","y":"2006","p":"Superstar Quamallah","r":"① / ②","n":"QuamallahはABB所属（Oakland）","al":[63]},{"id":93,"o":"★★","g":"中核","t":"Make My Own","a":"Defari","ft":"Evidence, Noelle Scaggs","cd":"Street Music","f":"CD","y":"2006","p":"The Alchemist","r":"①","n":"","al":[63]},{"id":94,"o":"★★","g":"中核","t":"We've Been Doin' This","a":"Defari","ft":"Threat, J-Ro","cd":"Street Music","f":"CD","y":"2006","p":"E-Swift","r":"①","n":"","al":[63]},{"id":95,"o":"★","g":"中核","t":"Burn Big","a":"Defari","ft":"","cd":"Street Music","f":"CD","y":"2006","p":"DJ Babu","r":"①","n":"","al":[63]},{"id":96,"o":"★","g":"ブリッジ","t":"Deepest Regards","a":"Defari","ft":"B-Real, J-Ro","cd":"Street Music","f":"CD","y":"2006","p":"Mike City","r":"①","n":"Cypress Hill勢","al":[63]},{"id":97,"o":"★★","g":"中核","t":"Poppin' Off","a":"Xzibit","ft":"DJ Quik, King Tee","cd":"Full Circle","f":"CD","y":"2006","p":"DJ Khalil","r":"①","n":"","al":[68]},{"id":98,"o":"★","g":"外側","t":"World War I","a":"Mykill Miers","ft":"","cd":"Laid in Full Chapter 2","f":"CD（要確認）","y":"年要確認","p":"要確認","r":"H","n":"","al":[70]},{"id":99,"o":"★","g":"外側","t":"Laid in Full","a":"Born Allah","ft":"","cd":"Laid in Full Chapter 2","f":"CD（要確認）","y":"年要確認","p":"要確認","r":"H","n":"","al":[70]},{"id":100,"o":"参考","g":"ブリッジ","t":"Counter Parts","a":"Swollen Members","ft":"Evidence, Rakaa Iriscience","cd":"Balance","f":"CD","y":"1999","p":"要確認","r":"F","n":"範囲外（1999年）","al":[72]},{"id":101,"o":"参考","g":"中核","t":"Major League","a":"Rasco","ft":"Defari, Evidence","cd":"Time Waits for No Man／Laid in Full","f":"CD","y":"1998","p":"Evidence, Joey Chavez","r":"C","n":"範囲外（1998〜99年）","al":[71]}]};
+const A = D.A, T = D.T;
+const LEG = [["対象", "2000〜2006年の西海岸。軸はDilated Peoples／Likwit Crew。範囲外の重要作は「参考（範囲外）」として末尾に置いた"], ["タグ：中核", "演者もプロデューサーも中核メンバー（Likwit・Dilated・派生ユニット・経路B〜D・Alchemist等）で完結する曲"], ["タグ：ブリッジ", "中核メンバーと外側（Oxnard勢・FF・Hiero・Ill Boogie・東海岸など）が同じ曲にクレジットされている曲。MIXで外へ出入りする接点"], ["タグ：外側", "中核メンバーが参加していない曲"], ["経路：①", "Likwit Crew正規メンバー（King T、Tha Alkaholiks、Lootpack、Xzibit、Defari、Phil Da Agony、Declaime、Styliztik Jones、J. Wells）"], ["経路：②", "Dilated Peoples（Evidence、Rakaa、DJ Babu）"], ["経路：③", "派生ユニット（Likwit Junkies、Golden State Project）"], ["経路：④", "周辺（Joey Chavezなど）"], ["経路：A", "ABB Records"], ["経路：B", "Beat Junkies／Visionaries"], ["経路：C", "Planet Asia／Rasco／Cali Agents"], ["経路：D", "Strong Arm Steady／Xzibit系（Krondon、Mitchy Slick、Self Scientific、Ras Kass、Saafir）"], ["経路：E（特別枠）", "Oxnard／Stones Throw（Oh No、Medaphoar）。作品が多いので中核との共演曲を中心に拾った"], ["経路：F", "Swollen Members（共演曲のみ。2000〜06年の共演曲は見つからず、参考のみ）"], ["経路：G", "Freestyle Fellowship／Hieroglyphics（分岐点として1〜2曲の想定）"], ["経路：H", "Ill Boogie／M-Boogie"], ["経路：特別枠", "The Alchemist（必要な場合のみ）"], ["推し", "★★★＝MIXの柱になる軸の曲、★★＝有力、★＝選択肢。選曲の目安としてClaudeが付けたもの"], ["収録CD", "その曲が入っているCD。CDがなくレコードのみの場合は形態に明記"], ["要確認", "出典で確認できなかった項目（レーベル、形態、プロデューサーなど）"], ["網羅性", "代表作のトラックリスト・客演・プロデューサー・所属レーベルから拾った一覧。12インチシングルのB面やミックステープの中身までは網羅していない"], ["主な出典", "Wikipedia（英語版）、AllMusic、Discogs系データベース、RapReviews、Exclaim!、各レーベル／ショップの商品ページ"]];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const W = {"★★★":3,"★★":2,"★":1};
+
+let own = new Set(), pick = new Set();
+try { own = new Set(JSON.parse(localStorage.getItem("dl-own") || "[]")); pick = new Set(JSON.parse(localStorage.getItem("dl-pick") || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem("dl-own", JSON.stringify([...own])); localStorage.setItem("dl-pick", JSON.stringify([...pick])); } catch (e) {} };
+
+const colOf = a => a.c === "参考" ? "var(--grey)" : a.c === "中核" ? "var(--ink)" : a.b ? "var(--red)" : "var(--grey)";
+const tagCol = g => g === "中核" ? "var(--ink)" : g === "ブリッジ" ? "var(--red)" : "var(--grey)";
+const hOf = a => /ミックステープ/.test(a.ty) ? 118 : /EP|12インチ/.test(a.ty) ? 100 : /コンピ|サントラ/.test(a.ty) ? 134 : 150;
+const inRange = a => a.c !== "参考";
+
+/* covers: own images (IndexedDB) > auto (iTunes) > text */
+let art = {}, artOff = new Set();
+try { art = JSON.parse(localStorage.getItem("dl-art") || "{}"); artOff = new Set(JSON.parse(localStorage.getItem("dl-artoff") || "[]")); } catch (e) {}
+const saveArt = () => { try { localStorage.setItem("dl-art", JSON.stringify(art)); localStorage.setItem("dl-artoff", JSON.stringify([...artOff])); } catch (e) {} };
+const blobs = {};
+let dbp = null;
+const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("dl-covers", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+const idb = (mode, fn) => db().then(d => new Promise((res, rej) => { const tx = d.transaction("img", mode); const q = fn(tx.objectStore("img")); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }));
+const coverOf = a => blobs[a.id] || (!artOff.has(a.id) && art[a.id]) || "";
+function cvInner(a) {
+  const u = coverOf(a);
+  return `<span>${esc(a.a.replace(/（.*?）/g, ""))}<br>${esc(a.t)}</span>` + (u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "");
+}
+const paint = id => { const a = A[id]; document.querySelectorAll(`[data-cv="${id}"]`).forEach(el => { el.innerHTML = cvInner(a); }); };
+async function setImg(id, file) {
+  if (!file || !/^image\//.test(file.type)) return;
+  try { await idb("readwrite", s => s.put(file, id)); } catch (e) {}
+  if (blobs[id]) URL.revokeObjectURL(blobs[id]);
+  blobs[id] = URL.createObjectURL(file); paint(id); drawAlbums();
+}
+async function loadImgs() {
+  try {
+    const keys = await idb("readonly", s => s.getAllKeys()), vals = await idb("readonly", s => s.getAll());
+    (keys || []).forEach((k, i) => { blobs[k] = URL.createObjectURL(vals[i]); });
+    if (keys && keys.length) { drawCovers(); drawAlbums(); }
+  } catch (e) {}
+}
+
+const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)|（.*?）|\[.*?\]/g, " ").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|ep|deluxe|edition|remastered|expanded|bonus|version)\b/g, " ").replace(/\s+/g, " ").trim();
+let jn = 0;
+const jsonp = url => new Promise((res, rej) => {
+  const cb = "dlcb" + (++jn), s = document.createElement("script");
+  const end = () => { clearTimeout(tm); delete window[cb]; s.remove(); };
+  const tm = setTimeout(() => { end(); rej(new Error("timeout")); }, 10000);
+  window[cb] = d => { end(); res(d); };
+  s.onerror = () => { end(); rej(new Error("load")); };
+  s.src = url + "&callback=" + cb; document.head.appendChild(s);
+});
+function pickArt(a, results) {
+  const va = /^V\.A\.|^O\.S\.T\./.test(a.a), nt = norm(a.t), na = norm(a.a.replace(/（.*?）/g, "")).split(" ")[0];
+  const ok = (results || []).filter(r => { const cn = norm(r.collectionName || ""); return cn === nt || cn.startsWith(nt) || (nt.startsWith(cn) && cn.length > 4); });
+  const best = ok.find(r => va || norm(r.artistName || "").includes(na) || na.includes(norm(r.artistName || "").split(" ")[0]));
+  return best && best.artworkUrl100 ? best.artworkUrl100.replace("100x100bb", "400x400bb") : "";
+}
+const AUTO = !/claude|anthropic/.test(location.hostname);
+async function autoArt() {
+  const todo = A.filter(a => !(a.id in art));
+  if (!AUTO) { $("artMsg").textContent = "このページではジャケを自動で読み込めない"; return; }
+  let done = 0;
+  for (const a of todo) {
+    $("artMsg").textContent = `ジャケを自動取得中 ${done}/${todo.length}`;
+    const term = encodeURIComponent((/^V\.A\.|^O\.S\.T\./.test(a.a) ? "" : a.a.replace(/（.*?）/g, "") + " ") + a.t);
+    try {
+      const d = await jsonp(`https://itunes.apple.com/search?term=${term}&entity=album&media=music&limit=10&country=US`);
+      art[a.id] = pickArt(a, d && d.results); saveArt(); paint(a.id);
+    } catch (e) { $("artMsg").textContent = "ジャケの自動取得に失敗（時間をおいて再読み込み）"; return; }
+    done++;
+    await new Promise(r => setTimeout(r, 3200));
+  }
+  const n = A.filter(a => coverOf(a)).length;
+  $("artMsg").textContent = `ジャケあり ${n}/${A.length}`;
+  drawAlbums();
+}
+
+/* covers grid */
+const fC = {k: "", o: ""};
+function drawCovers() {
+  const rows = A.filter(a => (!fC.k || a.c === fC.k) && (!fC.o || (fC.o === "own") === own.has(a.id)));
+  $("lC").innerHTML = rows.map(a => `<button class="tile${own.has(a.id) ? " own" : ""}" data-tog="${a.id}" aria-pressed="${own.has(a.id)}" aria-label="${esc(a.t)}の所持を切り替え">
+    <span class="badge">所持</span><div class="cv" data-cv="${a.id}">${cvInner(a)}</div>
+    <div class="tc"><b>${esc(a.t)}</b>${esc(a.a)}・${esc(a.y)}</div></button>`).join("") || `<div class="empty">条件に合う盤はない。</div>`;
+}
+
+/* shelf */
+const YG = ["2000","2001","2002","2003","2004","2005","2006","他","参考"];
+function drawShelf() {
+  $("shelf").innerHTML = YG.map(y => {
+    const items = A.filter(a => a.yg === y);
+    if (!items.length) return "";
+    return `<div class="yr"><span class="ylab num">${esc(y)}</span><div class="spines">${items.map(a =>
+      `<button class="sp${own.has(a.id) ? " own" : ""}${a.c === "参考" ? " ref" : ""}" style="--c:${colOf(a)};--h:${hOf(a)}px" data-id="${a.id}" title="${esc(a.a + " – " + a.t)}" aria-label="${esc(a.a + "『" + a.t + "』へ移動")}">${esc(a.a.replace(/^V\.A\.（|）$/g, ""))}</button>`).join("")}</div></div>`;
+  }).join("");
+}
+
+/* stats */
+function drawStats() {
+  const tot = A.filter(inRange).length, o = A.filter(a => inRange(a) && own.has(a.id)).length;
+  $("sOwn").textContent = o; $("sOwnL").textContent = `所持 / ${tot}枚（範囲内）`;
+  $("sBar").style.width = (tot ? o / tot * 100 : 0) + "%";
+  $("sPick").textContent = pick.size;
+  $("sReady").textContent = T.filter(t => t.o === "★★★" && t.al.some(i => own.has(i))).length;
+}
+
+/* filters */
+const fA = {q: "", r: "", k: "", o: ""}, fT = {q: "", r: "", g: "", s: "", x: ""};
+const routes = [...new Set([...A, ...T].flatMap(x => x.r.split(" / ").map(s => s.trim())))].sort();
+const opt = sel => { sel.innerHTML = `<option value="">経路：すべて</option>` + routes.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join(""); };
+opt($("rA")); opt($("rT"));
+const chips = (el, vals, f, key, cb) => {
+  el.innerHTML = vals.map(([v, l]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${f[key] === v}">${esc(l)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if (!b) return; f[key] = f[key] === b.dataset.v ? "" : b.dataset.v; chips(el, vals, f, key, cb); cb(); };
+};
+const hasRoute = (x, r) => !r || x.r.split(" / ").map(s => s.trim()).includes(r);
+const hit = (q, ...xs) => !q || xs.join(" ").toLowerCase().includes(q.toLowerCase());
+
+/* albums */
+function drawAlbums() {
+  const rows = A.filter(a => hasRoute(a, fA.r) && (!fA.k || a.c === fA.k) && (!fA.o || (fA.o === "own") === own.has(a.id)) && hit(fA.q, a.a, a.t, a.l, a.n));
+  $("nA").textContent = `${rows.length}件`; $("cA").textContent = A.length;
+  $("lA").innerHTML = rows.length ? rows.map(a => {
+    const n = T.filter(t => t.al.includes(a.id)), s3 = n.filter(t => t.o === "★★★").length;
+    return `<div class="row ra" id="al-${a.id}">
+      <input type="checkbox" class="ck" data-own="${a.id}" ${own.has(a.id) ? "checked" : ""} aria-label="${esc(a.t)}を所持">
+      <div class="th" data-cv="${a.id}" data-drop="${a.id}">${cvInner(a)}</div>
+      <div class="yy num">${esc(a.y)}</div>
+      <div><div class="tt">${esc(a.t)}</div><div class="aa">${esc(a.a)}</div>
+        <div class="meta show9">${esc([a.y, a.f, a.l, "経路 " + a.r].filter(Boolean).join("・"))}</div>
+        ${a.n ? `<div class="nn">${esc(a.n)}</div>` : ""}
+        ${n.length ? `<div class="nn">選曲候補 ${n.length}曲${s3 ? `（★★★ ${s3}）` : ""}</div>` : ""}
+        <div class="acts"><label class="mini">画像を設定<input type="file" accept="image/*" data-img="${a.id}"></label>
+          ${blobs[a.id] ? `<button class="mini" data-rmimg="${a.id}">自分の画像を外す</button>` : ""}
+          ${art[a.id] ? `<button class="mini" data-off="${a.id}">${artOff.has(a.id) ? "自動ジャケを戻す" : "自動ジャケが違う"}</button>` : ""}
+          <a class="mini" href="https://www.discogs.com/search/?q=${encodeURIComponent(a.a.replace(/（.*?）/g, "") + " " + a.t)}&type=all" target="_blank" rel="noopener">Discogsで見る</a></div></div>
+      <div class="side"><span class="pill${own.has(a.id) ? " f" : ""}" style="--c:${colOf(a)}">${esc(a.k)}</span><div class="meta" style="margin-top:4px">${esc(a.d)}</div></div>
+      <div class="meta hide9">${esc(a.f)}<br>${esc(a.l)}</div>
+      <div class="meta hide9">${esc(a.r)}</div></div>`;
+  }).join("") : `<div class="empty">条件に合う盤はない。</div>`;
+}
+
+/* tracks */
+function drawTracks() {
+  const rows = T.filter(t => hasRoute(t, fT.r) && (!fT.g || t.g === fT.g) && (!fT.s || t.o === fT.s) &&
+    (!fT.x || (fT.x === "pick" ? pick.has(t.id) : fT.x === "have" ? t.al.some(i => own.has(i)) : !t.al.some(i => own.has(i)))) &&
+    hit(fT.q, t.t, t.a, t.ft, t.p, t.cd, t.n));
+  $("nT").textContent = `${rows.length}曲`; $("cT").textContent = T.length;
+  $("lT").innerHTML = rows.length ? rows.map(t => {
+    const have = t.al.some(i => own.has(i));
+    return `<div class="row">
+      <input type="checkbox" class="ck" data-pick="${t.id}" ${pick.has(t.id) ? "checked" : ""} aria-label="${esc(t.t)}をMIXに採用">
+      <div class="yy num">${esc(t.y.replace("年要確認", "?"))}</div>
+      <div><div class="tt">${esc(t.t.replace(/^'/, ""))}</div><div class="aa">${esc(t.a)}${t.ft ? ` <span>feat. ${esc(t.ft)}</span>` : ""}</div>
+        <div class="meta show9">${esc([t.y, "prod. " + t.p, "経路 " + t.r].join("・"))}</div>
+        ${t.n ? `<div class="nn">${esc(t.n)}</div>` : ""}</div>
+      <div class="side"><span class="pill${t.g === "中核" ? " f" : ""}" style="--c:${tagCol(t.g)}">${esc(t.g)}</span> <b style="font-size:13px;margin-left:4px">${esc(t.o)}</b>
+        <div class="meta" style="margin-top:4px">${esc(t.cd)}${t.f !== "CD" ? `（${esc(t.f)}）` : ""}</div>
+        <div class="chk">${have ? "● 所持CDに収録" : "○ 未所持"}</div></div>
+      <div class="meta hide9">prod. ${esc(t.p)}</div>
+      <div class="meta hide9">${esc(t.r)}</div></div>`;
+  }).join("") : `<div class="empty">条件に合う曲はない。</div>`;
+}
+
+/* buy ranking */
+function drawBuy() {
+  const sc = A.filter(a => !own.has(a.id)).map(a => {
+    const n = T.filter(t => t.al.includes(a.id));
+    return {a, n, s: n.reduce((x, t) => x + (W[t.o] || 0), 0), c3: n.filter(t => t.o === "★★★").length, c2: n.filter(t => t.o === "★★").length, c1: n.filter(t => t.o === "★").length};
+  }).filter(x => x.s > 0).sort((x, y) => y.s - x.s || y.c3 - x.c3).slice(0, 12);
+  const max = sc.length ? sc[0].s : 1;
+  $("lB").innerHTML = sc.length ? sc.map((x, i) => `<div class="bi">
+    <div class="rk num">${i + 1}</div>
+    <div><div class="tt">${esc(x.a.t)}</div><div class="aa">${esc(x.a.a)}・${esc(x.a.y)}・${esc(x.a.f)}</div>
+      <div class="bl">${x.n.filter(t => W[t.o] >= 2).map(t => esc(t.t)).slice(0, 4).join(" / ")}</div></div>
+    <div class="bw"><div class="bars" style="width:${x.s / max * 100}%">
+      <i style="flex:${x.c3 * 3};background:var(--ink)"></i><i style="flex:${x.c2 * 2};background:var(--red)"></i><i style="flex:${x.c1};background:var(--grey)"></i></div>
+      <div class="bl">${x.s}点・★★★${x.c3} ★★${x.c2} ★${x.c1}</div></div></div>`).join("") : `<div class="empty">候補の入った未所持盤はもうない。</div>`;
+}
+
+$("lgd").innerHTML = LEG.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+
+function all() { drawShelf(); drawStats(); drawCovers(); drawAlbums(); drawTracks(); drawBuy(); }
+
+chips($("kC"), [["中核","中核"],["外側","外側"],["参考","参考（範囲外）"]], fC, "k", drawCovers);
+chips($("oC"), [["own","所持"],["not","未所持"]], fC, "o", drawCovers);
+chips($("kA"), [["中核","中核"],["外側","外側"],["参考","参考（範囲外）"]], fA, "k", drawAlbums);
+chips($("oA"), [["own","所持"],["not","未所持"]], fA, "o", drawAlbums);
+chips($("gT"), [["中核","中核"],["ブリッジ","ブリッジ"],["外側","外側"]], fT, "g", drawTracks);
+chips($("sT"), [["★★★","★★★"],["★★","★★"],["★","★"]], fT, "s", drawTracks);
+chips($("xT"), [["have","手持ちCD"],["not","未所持CD"],["pick","採用のみ"]], fT, "x", drawTracks);
+$("qA").oninput = e => { fA.q = e.target.value; drawAlbums(); };
+$("qT").oninput = e => { fT.q = e.target.value; drawTracks(); };
+$("rA").onchange = e => { fA.r = e.target.value; drawAlbums(); };
+$("rT").onchange = e => { fT.r = e.target.value; drawTracks(); };
+
+document.addEventListener("change", e => {
+  const o = e.target.dataset.own, p = e.target.dataset.pick;
+  if (e.target.dataset.img !== undefined) { setImg(+e.target.dataset.img, e.target.files[0]); return; }
+  if (o !== undefined) { e.target.checked ? own.add(+o) : own.delete(+o); save(); drawShelf(); drawStats(); drawBuy(); drawTracks(); drawCovers();
+    const pl = e.target.closest(".row").querySelector(".pill"); pl.classList.toggle("f", e.target.checked); }
+  if (p !== undefined) { e.target.checked ? pick.add(+p) : pick.delete(+p); save(); drawStats(); }
+});
+
+$("lC").onclick = e => {
+  const b = e.target.closest(".tile"); if (!b) return;
+  const id = +b.dataset.tog; own.has(id) ? own.delete(id) : own.add(id); save();
+  b.classList.toggle("own", own.has(id)); b.setAttribute("aria-pressed", own.has(id));
+  drawShelf(); drawStats(); drawBuy(); drawTracks(); drawAlbums();
+};
+$("lA").addEventListener("click", async e => {
+  const rm = e.target.closest("[data-rmimg]"), off = e.target.closest("[data-off]");
+  if (rm) { const id = +rm.dataset.rmimg; try { await idb("readwrite", s => s.delete(id)); } catch (x) {} URL.revokeObjectURL(blobs[id]); delete blobs[id]; paint(id); drawAlbums(); }
+  if (off) { const id = +off.dataset.off; artOff.has(id) ? artOff.delete(id) : artOff.add(id); saveArt(); paint(id); drawAlbums(); }
+});
+$("lA").addEventListener("dragover", e => { const t = e.target.closest("[data-drop]"); if (t) { e.preventDefault(); t.classList.add("drag"); } });
+$("lA").addEventListener("dragleave", e => { const t = e.target.closest("[data-drop]"); if (t) t.classList.remove("drag"); });
+$("lA").addEventListener("drop", e => { const t = e.target.closest("[data-drop]"); if (!t) return; e.preventDefault(); t.classList.remove("drag"); setImg(+t.dataset.drop, e.dataTransfer.files[0]); });
+
+$("shelf").onclick = e => {
+  const b = e.target.closest(".sp"); if (!b) return;
+  fA.q = ""; fA.r = ""; fA.k = ""; fA.o = ""; $("qA").value = ""; $("rA").value = "";
+  chips($("kA"), [["中核","中核"],["外側","外側"],["参考","参考（範囲外）"]], fA, "k", drawAlbums);
+  chips($("oA"), [["own","所持"],["not","未所持"]], fA, "o", drawAlbums);
+  show("albums"); drawAlbums();
+  const r = $("al-" + b.dataset.id); if (r) { r.scrollIntoView({block: "center", behavior: "smooth"}); r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash"); }
+};
+
+const copy = (txt, label) => {
+  const box = $("copyBox"); box.value = txt;
+  const done = ok => { $("copyMsg").textContent = ok ? `${label}をコピーした` : "下の欄から手動でコピーして"; box.hidden = ok; };
+  try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+};
+$("copyPick").onclick = () => copy(T.filter(t => pick.has(t.id)).map(t => `${t.a}${t.ft ? " feat. " + t.ft : ""} – ${t.t.replace(/^'/, "")}［${t.cd}］`).join("\n") || "（採用曲なし）", "採用曲");
+$("copyOwn").onclick = () => copy(A.filter(a => own.has(a.id)).map(a => `${a.y}  ${a.a} – ${a.t}`).join("\n") || "（所持なし）", "所持リスト");
+
+const VIEWS = ["covers", "albums", "tracks", "buy", "legend"];
+function show(v) {
+  if (!VIEWS.includes(v)) v = "covers";
+  VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; $("t-" + x).setAttribute("aria-selected", x === v); });
+  if (location.hash !== "#" + v) { try { history.replaceState(null, "", "#" + v); } catch (e) {} }
+}
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) show(b.dataset.v); };
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+all(); show(location.hash.slice(1)); loadImgs(); autoArt();
+}
+</script>
+</body>
+</html>
