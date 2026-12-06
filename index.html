@@ -52,7 +52,7 @@ h1 .num{font-size:1.05em}
     <div class="stats" aria-live="polite">
       <div class="stat"><b class="num" id="sOwn">0</b><span id="sOwnL">所持 / 0枚</span><div class="meter"><i id="sBar"></i></div></div>
       <div class="stat"><b class="num" id="sPick">0</b><span>MIX採用曲</span></div>
-      <div class="stat"><b class="num" id="sReady">0</b><span>手持ちCDで使える★★★</span></div>
+      <div class="stat"><b class="num" id="sReady">0</b><span>手持ち★★★曲</span></div>
     </div>
   </div>
 </header>
@@ -330,7 +330,7 @@ function drawShelf() {
 /* stats */
 function drawStats() {
   const tot = A.filter(inRange).length, o = A.filter(a => inRange(a) && own.has(a.id)).length;
-  $("sOwn").textContent = o; $("sOwnL").textContent = `所持 / ${tot}枚（範囲内）`;
+  $("sOwn").textContent = o; $("sOwnL").textContent = `所持 / ${tot}枚`;
   $("sBar").style.width = (tot ? o / tot * 100 : 0) + "%";
   $("sPick").textContent = pick.size;
   $("sReady").textContent = T.filter(t => t.o === "★★★" && t.al.some(i => own.has(i))).length;
