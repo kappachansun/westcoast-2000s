@@ -245,8 +245,8 @@ const inRange = a => a.c !== "参考";
 
 /* covers: own images (IndexedDB) > auto (iTunes) > text */
 let art = {}, artOff = new Set();
-try { art = JSON.parse(localStorage.getItem("dl-art") || "{}"); artOff = new Set(JSON.parse(localStorage.getItem("dl-artoff") || "[]")); } catch (e) {}
-const saveArt = () => { try { localStorage.setItem("dl-art", JSON.stringify(art)); localStorage.setItem("dl-artoff", JSON.stringify([...artOff])); } catch (e) {} };
+try { art = JSON.parse(localStorage.getItem("dl-art2") || "{}"); artOff = new Set(JSON.parse(localStorage.getItem("dl-artoff") || "[]")); } catch (e) {}
+const saveArt = () => { try { localStorage.setItem("dl-art2", JSON.stringify(art)); localStorage.setItem("dl-artoff", JSON.stringify([...artOff])); } catch (e) {} };
 const blobs = {};
 let dbp = null;
 const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("dl-covers", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
@@ -288,22 +288,43 @@ function pickArt(a, results) {
   return best && best.artworkUrl100 ? best.artworkUrl100.replace("100x100bb", "400x400bb") : "";
 }
 const AUTO = !/claude|anthropic/.test(location.hostname);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const isVA = a => /^V\.A\.|^O\.S\.T\./.test(a.a);
+const titleOk = (cand, a) => { const cn = norm(cand), nt = norm(a.t); return cn === nt || cn.startsWith(nt) || (nt.startsWith(cn) && cn.length > 4); };
+async function itunes(a, country) {
+  const term = encodeURIComponent((isVA(a) ? "" : a.a.replace(/（.*?）/g, "") + " ") + a.t);
+  const d = await jsonp(`https://itunes.apple.com/search?term=${term}&entity=album&media=music&limit=10&country=${country}`);
+  return pickArt(a, d && d.results);
+}
+async function musicbrainz(a) {
+  const clean = s => s.replace(/（.*?）/g, "").replace(/"/g, "").trim();
+  const q = `releasegroup:"${clean(a.t)}"` + (isVA(a) ? "" : ` AND artist:"${clean(a.a)}"`);
+  const r = await fetch(`https://musicbrainz.org/ws/2/release-group?query=${encodeURIComponent(q)}&fmt=json&limit=5`, {headers: {Accept: "application/json"}});
+  if (!r.ok) throw new Error("mb " + r.status);
+  const j = await r.json();
+  for (const g of (j["release-groups"] || [])) {
+    if ((g.score || 0) < 85 || !titleOk(g.title || "", a)) continue;
+    const c = await fetch(`https://coverartarchive.org/release-group/${g.id}`).catch(() => null);
+    if (c && c.ok) return `https://coverartarchive.org/release-group/${g.id}/front-250`;
+  }
+  return "";
+}
 async function autoArt() {
   const todo = A.filter(a => !(a.id in art));
   if (!AUTO) { $("artMsg").textContent = "このページではジャケを自動で読み込めない"; return; }
   let done = 0;
   for (const a of todo) {
     $("artMsg").textContent = `ジャケを自動取得中 ${done}/${todo.length}`;
-    const term = encodeURIComponent((/^V\.A\.|^O\.S\.T\./.test(a.a) ? "" : a.a.replace(/（.*?）/g, "") + " ") + a.t);
-    try {
-      const d = await jsonp(`https://itunes.apple.com/search?term=${term}&entity=album&media=music&limit=10&country=US`);
-      art[a.id] = pickArt(a, d && d.results); saveArt(); paint(a.id);
-    } catch (e) { $("artMsg").textContent = "ジャケの自動取得に失敗（時間をおいて再読み込み）"; return; }
+    let u = "";
+    try { u = await itunes(a, "US"); } catch (e) {}
+    await wait(3200);
+    if (!u) { try { u = await musicbrainz(a); } catch (e) {} await wait(1200); }
+    if (!u) { try { u = await itunes(a, "JP"); } catch (e) {} await wait(3200); }
+    art[a.id] = u; saveArt(); paint(a.id);
     done++;
-    await new Promise(r => setTimeout(r, 3200));
   }
   const n = A.filter(a => coverOf(a)).length;
-  $("artMsg").textContent = `ジャケあり ${n}/${A.length}`;
+  $("artMsg").textContent = `ジャケあり ${n}/${A.length}`; drawCovers();
   drawAlbums();
 }
 
