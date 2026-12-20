@@ -185,7 +185,7 @@ select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radi
         <span class="cnt" id="artMsg" aria-live="polite"></span>
       </div>
       <div class="grid" id="lC"></div>
-      <p class="meta" style="margin-top:18px">ジャケはページを開いたときにiTunesの検索結果から読み込む（自分で公開したページのみ。claude.ai上では読み込めない）。違う盤が出たり出なかったりしたら「アルバム」タブで自分の画像に差し替えるか、Discogsで確認。</p>
+      <p class="meta" style="margin-top:18px">ジャケはページを開いたときにiTunes→MusicBrainz（Cover Art Archive）の順で探し、どちらにも無い盤はDiscogsで探す（CD盤を優先）。Discogsの画像は規約に合わせて6時間ごとに取り直す。違う盤が出たら「アルバム」タブで「自動ジャケが違う」「Discogsの画像が違う」を押すか、自分の画像に差し替える。このサイトはDiscogsと提携しておらず、Discogsの承認も受けていない。</p>
     </section>
 
     <section id="v-albums" role="tabpanel" aria-labelledby="t-albums" hidden>
@@ -312,11 +312,19 @@ const inRange = a => a.c !== "参考";
 let art = {}, artOff = new Set();
 try { art = JSON.parse(localStorage.getItem("wc2-art") || "{}"); artOff = new Set(JSON.parse(localStorage.getItem("wc2-artoff") || "[]")); } catch (e) {}
 const saveArt = () => { try { localStorage.setItem("wc2-art", JSON.stringify(art)); localStorage.setItem("wc2-artoff", JSON.stringify([...artOff])); } catch (e) {} };
+/* Discogs: 規約で6時間より古い内容は表示しないため、取得時刻を持ち6時間で取り直す */
+const DG_TTL = 6 * 3600 * 1000;
+let dg = {}, dgOff = new Set();
+try { dg = JSON.parse(localStorage.getItem("wc2-dg") || "{}"); dgOff = new Set(JSON.parse(localStorage.getItem("wc2-dgoff") || "[]")); } catch (e) {}
+const saveDg = () => { try { localStorage.setItem("wc2-dg", JSON.stringify(dg)); localStorage.setItem("wc2-dgoff", JSON.stringify([...dgOff])); } catch (e) {} };
+const dgFresh = id => dg[id] && Date.now() - dg[id].ts < DG_TTL;
+const dgOf = a => (!dgOff.has(a.id) && dgFresh(a.id) && dg[a.id].u) ? dg[a.id] : null;
+const fromDg = a => !blobs[a.id] && !(!artOff.has(a.id) && art[a.id]) && !!dgOf(a);
 const blobs = {};
 let dbp = null;
 const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("wc2-covers", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
 const idb = (mode, fn) => db().then(d => new Promise((res, rej) => { const tx = d.transaction("img", mode); const q = fn(tx.objectStore("img")); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }));
-const coverOf = a => blobs[a.id] || (!artOff.has(a.id) && art[a.id]) || "";
+const coverOf = a => blobs[a.id] || (!artOff.has(a.id) && art[a.id]) || (dgOf(a) || {}).u || "";
 function cvInner(a) {
   const u = coverOf(a);
   return `<span>${esc(a.a.replace(/（.*?）/g, ""))}<br>${esc(a.t)}</span>` + (u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "");
@@ -394,9 +402,30 @@ async function autoArt() {
     if (u || !err) { art[a.id] = u; saveArt(); paint(a.id); }
     done++;
   }
+  const dgState = await discogsArt();
   const n = A.filter(a => coverOf(a)).length;
-  $("artMsg").textContent = `ジャケあり ${n}/${A.length}`; drawCovers();
+  $("artMsg").textContent = `ジャケあり ${n}/${A.length}` + (dgState === "notoken" ? "（Discogsは合鍵が未設定のため未使用）" : ""); drawCovers();
   drawAlbums();
+}
+/* iTunes・MusicBrainzで取れなかった盤（または「自動ジャケが違う」にした盤）だけDiscogsで探す。
+   合鍵はVercel側の中継（/api/discogs）が持つ。回数制限（60回/分）に合わせて間隔を空ける */
+async function discogsArt() {
+  const todo = A.filter(a => !blobs[a.id] && !(!artOff.has(a.id) && art[a.id]) && !dgOff.has(a.id) && !dgFresh(a.id));
+  let done = 0;
+  for (const a of todo) {
+    $("artMsg").textContent = `Discogsで探しています ${done}/${todo.length}`;
+    let r;
+    try {
+      const q = new URLSearchParams({a: a.a.replace(/（.*?）/g, ""), t: a.t.replace(/（.*?）/g, "")});
+      if (isVA(a)) q.set("va", "1");
+      r = await fetch("/api/discogs?" + q);
+    } catch (e) { break; }
+    if (r.status === 503) return "notoken";
+    if (r.status === 429) { await wait(20000); continue; }
+    if (r.ok) { const j = await r.json(); dg[a.id] = {u: j.img || "", href: j.href || "", ts: Date.now()}; saveDg(); paint(a.id); }
+    done++;
+    await wait(2500);
+  }
 }
 
 /* covers grid */
@@ -405,7 +434,7 @@ function drawCovers() {
   const rows = AS.filter(a => (!fC.k || a.c === fC.k) && (!fC.o || (fC.o === "own") === own.has(a.id)) && (!fC.w || a.nw) && hasLb(a, fC.lb));
   $("lC").innerHTML = rows.map(a => `<button class="tile${own.has(a.id) ? " own" : ""}" data-tog="${a.id}" aria-pressed="${own.has(a.id)}" aria-label="${esc(a.t)}の所持を切り替え">
     <span class="badge">所持</span>${NEW(a)}<div class="cv" data-cv="${a.id}">${cvInner(a)}</div>
-    <div class="tc"><b>${esc(a.t)}</b>${esc(a.a)}・${esc(a.y)}</div></button>`).join("") || `<div class="empty">条件に合う盤はない。</div>`;
+    <div class="tc"><b>${esc(a.t)}</b>${esc(a.a)}・${esc(a.y)}${fromDg(a) ? `<br><small>Data provided by Discogs.</small>` : ""}</div></button>`).join("") || `<div class="empty">条件に合う盤はない。</div>`;
 }
 
 /* shelf */
@@ -459,7 +488,9 @@ function drawAlbums() {
         <div class="acts"><label class="mini">画像を設定<input type="file" accept="image/*" data-img="${a.id}"></label>
           ${blobs[a.id] ? `<button class="mini" data-rmimg="${a.id}">自分の画像を外す</button>` : ""}
           ${art[a.id] ? `<button class="mini" data-off="${a.id}">${artOff.has(a.id) ? "自動ジャケを戻す" : "自動ジャケが違う"}</button>` : ""}
-          <a class="mini" href="https://www.discogs.com/search/?q=${encodeURIComponent(a.a.replace(/（.*?）/g, "") + " " + a.t)}&type=all" target="_blank" rel="noopener">Discogsで見る</a></div></div>
+          ${dgFresh(a.id) && dg[a.id].u && !blobs[a.id] && !(!artOff.has(a.id) && art[a.id]) ? `<button class="mini" data-dgoff="${a.id}">${dgOff.has(a.id) ? "Discogsの画像を戻す" : "Discogsの画像が違う"}</button>` : ""}
+          <a class="mini" href="https://www.discogs.com/search/?q=${encodeURIComponent(a.a.replace(/（.*?）/g, "") + " " + a.t)}&type=all" target="_blank" rel="noopener">Discogsで見る</a></div>
+        ${fromDg(a) ? `<div class="meta" style="margin-top:6px"><a href="${esc(dg[a.id].href)}" target="_blank" rel="noopener">Data provided by Discogs.</a>（この画像の元ページ）</div>` : ""}</div>
       <div class="side"><span class="pill${own.has(a.id) ? " f" : ""}" style="--c:${colOf(a)}">${esc(a.k)}</span><div class="meta" style="margin-top:4px">${esc(a.d)}</div></div>
       <div class="meta hide9">${esc(a.f)}<br>${esc(a.l)}</div>
       <div class="meta hide9">${esc(a.r)}</div></div>`;
@@ -544,7 +575,9 @@ $("lC").onclick = e => {
 $("lA").addEventListener("click", async e => {
   const rm = e.target.closest("[data-rmimg]"), off = e.target.closest("[data-off]");
   if (rm) { const id = +rm.dataset.rmimg; try { await idb("readwrite", s => s.delete(id)); } catch (x) {} URL.revokeObjectURL(blobs[id]); delete blobs[id]; paint(id); drawAlbums(); }
-  if (off) { const id = +off.dataset.off; artOff.has(id) ? artOff.delete(id) : artOff.add(id); saveArt(); paint(id); drawAlbums(); }
+  if (off) { const id = +off.dataset.off; artOff.has(id) ? artOff.delete(id) : artOff.add(id); saveArt(); paint(id); drawAlbums(); if (artOff.has(id)) discogsArt().then(() => { paint(id); drawAlbums(); drawCovers(); }); }
+  const dgo = e.target.closest("[data-dgoff]");
+  if (dgo) { const id = +dgo.dataset.dgoff; dgOff.has(id) ? dgOff.delete(id) : dgOff.add(id); saveDg(); paint(id); drawAlbums(); drawCovers(); }
 });
 $("lA").addEventListener("dragover", e => { const t = e.target.closest("[data-drop]"); if (t) { e.preventDefault(); t.classList.add("drag"); } });
 $("lA").addEventListener("dragleave", e => { const t = e.target.closest("[data-drop]"); if (t) t.classList.remove("drag"); });
